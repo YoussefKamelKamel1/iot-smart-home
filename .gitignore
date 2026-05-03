@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+
+# Environment secrets
+.env
+.env.example
+
+# Database
+*.db
+*.sqlite3
+
+# Face encodings cache
+face_encodings.pkl
+
+# Snapshots (generated at runtime)
+pi/static/snapshots/*.jpg
+pi/static/snapshots/*.png
+
+# Raspberry Pi specific
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Arduino build artifacts
+arduino/build*/
+espcam/build*/

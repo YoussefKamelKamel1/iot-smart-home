@@ -1,0 +1,391 @@
+/* ============================================================
+   Smart Home Command Center - Dashboard Styles
+   ============================================================ */
+
+:root {
+    --bg: #0f1117;
+    --card-bg: #1a1d27;
+    --border: #2a2d37;
+    --text: #e0e0e0;
+    --text-muted: #888;
+    --accent: #4da6ff;
+    --accent-dim: #2a6090;
+    --green: #4caf50;
+    --green-dim: #2e7d32;
+    --red: #f44336;
+    --red-dim: #b71c1c;
+    --yellow: #ff9800;
+    --yellow-dim: #e65100;
+    --radius: 8px;
+    --gap: 16px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', 'SF Pro Display', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+/* ---- Header ---- */
+header {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+header h1 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.status-bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 0.85rem;
+}
+
+.badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 0.8rem;
+}
+
+.badge-online {
+    background: var(--green-dim);
+    color: var(--green);
+}
+
+.badge-offline {
+    background: var(--red-dim);
+    color: var(--red);
+}
+
+#clock {
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 1rem;
+    color: var(--text-muted);
+}
+
+/* ---- Layout Grid ---- */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: var(--gap);
+    padding: var(--gap);
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.span-2 {
+    grid-column: span 2;
+}
+
+/* ---- Cards ---- */
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.card h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+}
+
+/* ---- Video ---- */
+.video-container {
+    position: relative;
+    background: #000;
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.video-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.overlay-message {
+    position: absolute;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+/* ---- Sensor Readings ---- */
+.sensor-readings {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.reading {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+}
+
+.reading .label {
+    color: var(--text-muted);
+}
+
+.reading .value {
+    font-family: 'Cascadia Code', monospace;
+    font-weight: 600;
+}
+
+/* ---- Buttons ---- */
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn-small {
+    padding: 5px 10px;
+    font-size: 0.8rem;
+}
+
+.btn-lock {
+    background: var(--red-dim);
+    color: #fff;
+}
+
+.btn-lock:hover {
+    background: var(--red);
+}
+
+.btn-unlock {
+    background: var(--green-dim);
+    color: #fff;
+}
+
+.btn-unlock:hover {
+    background: var(--green);
+}
+
+.btn-on {
+    background: var(--green-dim);
+    color: #fff;
+}
+
+.btn-off {
+    background: var(--red-dim);
+    color: #fff;
+}
+
+.btn-group {
+    display: flex;
+    gap: 8px;
+}
+
+/* ---- Door ---- */
+.door-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.door-status .icon {
+    font-size: 1.8rem;
+}
+
+/* ---- Occupancy ---- */
+.occupancy {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    font-weight: 600;
+}
+
+.occupancy.occupied {
+    background: var(--green-dim);
+    color: var(--green);
+}
+
+.occupancy.empty {
+    background: var(--accent-dim);
+    color: var(--accent);
+}
+
+.occupancy.idle {
+    background: var(--border);
+    color: var(--text-muted);
+}
+
+.occupancy .icon {
+    font-size: 1.5rem;
+}
+
+/* ---- LEDs ---- */
+.light-indicators {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    padding: 8px 0;
+}
+
+.led {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    transition: background 0.3s, box-shadow 0.3s;
+}
+
+.led-red.on {
+    background: var(--red);
+    box-shadow: 0 0 12px var(--red);
+}
+
+.led-green.on {
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+}
+
+.led-yellow.on {
+    background: var(--yellow);
+    box-shadow: 0 0 12px var(--yellow);
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+
+/* ---- Scroll List ---- */
+.scroll-list {
+    max-height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.event-item, .face-item, .snapshot-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+
+.event-time {
+    color: var(--text-muted);
+    font-family: monospace;
+    font-size: 0.8rem;
+    min-width: 140px;
+}
+
+.event-type {
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 130px;
+}
+
+.event-desc {
+    flex: 1;
+}
+
+.event-type.MOTION_DOOR,
+.event-type.MOTION_IR { color: var(--yellow); }
+.event-type.FACE_KNOWN { color: var(--green); }
+.event-type.FACE_UNKNOWN { color: var(--red); }
+.event-type.DOOR_LOCK { color: var(--red); }
+.event-type.DOOR_UNLOCK { color: var(--green); }
+.event-type.ROOM_OCCUPIED { color: var(--accent); }
+.event-type.ROOM_EMPTY { color: var(--text-muted); }
+
+/* ---- Gallery ---- */
+.gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.gallery img {
+    width: 120px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.gallery img:hover {
+    transform: scale(1.05);
+}
+
+/* ---- Footer ---- */
+footer {
+    background: var(--card-bg);
+    border-top: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .span-2 {
+        grid-column: span 1;
+    }
+
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
