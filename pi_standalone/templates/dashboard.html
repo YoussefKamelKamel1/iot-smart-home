@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Standalone</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Smart Home Standalone</h1>
+        <div class="status-bar">
+            <span id="clock">--:--:--</span>
+            <span id="sensors-status" class="badge badge-online">Sensors: Online</span>
+            <span id="mqtt-status" class="badge badge-offline">Cloud: Offline</span>
+        </div>
+    </header>
+
+    <main class="grid">
+        <!-- Left Column -->
+        <section class="card" id="live-feed">
+            <h2>Face Detection</h2>
+            <div id="face-result">
+                <span id="face-status">Waiting for detection...</span>
+            </div>
+            <button class="btn btn-small" onclick="triggerFaceDetection()">Detect Face (Laptop Cam)</button>
+            <button class="btn btn-small" onclick="checkFaceServer()">Check Server</button>
+        </section>
+
+        <!-- Door Control -->
+        <section class="card" id="door-control">
+            <h2>Front Door</h2>
+            <div class="door-status">
+                <span id="door-icon" class="icon">&#x1f6aa;</span>
+                <span id="door-text">Status: --</span>
+            </div>
+            <div class="sensor-readings">
+                <div class="reading">
+                    <span class="label">Distance:</span>
+                    <span id="door-dist" class="value">-- cm</span>
+                </div>
+                <div class="reading">
+                    <span class="label">IR Motion:</span>
+                    <span id="ir-motion" class="value">--</span>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-lock" onclick="lockDoor()">Lock</button>
+                <button class="btn btn-unlock" onclick="unlockDoor()">Unlock</button>
+            </div>
+        </section>
+
+        <!-- Room Status -->
+        <section class="card" id="room-status">
+            <h2>Room Occupancy</h2>
+            <div id="occupancy-indicator" class="occupancy idle">
+                <span id="occupancy-icon" class="icon">&#x1f3e0;</span>
+                <span id="occupancy-text">Idle</span>
+            </div>
+            <div class="reading">
+                <span class="label">Distance:</span>
+                <span id="room-dist" class="value">-- cm</span>
+            </div>
+        </section>
+
+        <!-- Light Control -->
+        <section class="card" id="light-control">
+            <h2>Smart Lighting</h2>
+            <div class="light-indicators">
+                <div id="led-red" class="led led-red"></div>
+                <div id="led-green" class="led led-green"></div>
+                <div id="led-yellow" class="led led-yellow"></div>
+            </div>
+            <div class="controls">
+                <span>Mode: <strong id="light-mode">Auto</strong></span>
+                <button class="btn btn-small" id="btn-toggle-auto" onclick="toggleAutoLights()">Toggle Auto/Manual</button>
+                <button class="btn btn-small btn-on" onclick="lightsOn()">Lights ON</button>
+                <button class="btn btn-small btn-off" onclick="lightsOff()">Lights OFF</button>
+            </div>
+        </section>
+
+        <!-- Event Log -->
+        <section class="card span-2" id="event-log">
+            <h2>Event Log</h2>
+            <div id="events-list" class="scroll-list"></div>
+        </section>
+
+        <!-- Face Log -->
+        <section class="card span-2" id="face-log">
+            <h2>Face Recognition Log</h2>
+            <div id="face-log-list" class="scroll-list"></div>
+        </section>
+
+        <!-- Snapshots Gallery -->
+        <section class="card span-2" id="snapshots">
+            <h2>Snapshots Gallery</h2>
+            <div id="snapshot-grid" class="gallery"></div>
+        </section>
+
+        <!-- Charts -->
+        <section class="card span-2" id="charts">
+            <h2>Sensor History</h2>
+            <canvas id="sensor-chart" height="250"></canvas>
+        </section>
+    </main>
+
+    <footer>
+        <span id="last-update">Last update: --</span>
+        <span>Smart Home Standalone v1.0</span>
+        <span id="last-alert"></span>
+    </footer>
+
+    <script src="/static/main.js"></script>
+</body>
+</html>

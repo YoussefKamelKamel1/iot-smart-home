@@ -1,0 +1,38 @@
+# Smart Home Command Center - Raspberry Pi Dependencies
+# ==============================================================
+# Lightweight requirements — face recognition is offloaded to laptop.
+# Install on the Pi:
+#   source venv/bin/activate
+#   pip install -r pi/requirements_remote.txt
+#
+# For the full requirements (with face_recognition / dlib), see:
+#   requirements.txt  (root — used on laptop)
+
+# ---- Core backend ----
+flask>=2.3,<4
+flask-socketio>=5.3,<6
+
+# ---- Serial communication with Arduino ----
+pyserial>=3.5
+
+# ---- Image encoding/decoding (lightweight, no face_recognition) ----
+opencv-python-headless>=4.8
+
+# ---- Image handling & HTTP ----
+Pillow>=10
+requests>=2.31
+
+# ---- Telegram alerts & bot ----
+python-telegram-bot[job-queue]>=20.3
+
+# ---- Numeric processing ----
+numpy>=1.24,<2
+
+# ---- Environment secrets (.env file) ----
+python-dotenv>=1.0
+
+# ---- Raspberry Pi GPIO (parallel LCD) ----
+RPi.GPIO>=0.7.1
+
+# ---- MQTT cloud bridge (AWS IoT Core) ----
+paho-mqtt>=1.6,<2

@@ -38,8 +38,11 @@ DOOR_THRESHOLD = 50
 ROOM_THRESHOLD = 100
 
 # ---- FACE RECOGNITION ----
-FACE_DETECTION_MODE = "auto"       # "auto" | "remote" | "local"
-FACE_SERVER_URL = "http://192.168.1.50:5001"  # Laptop IP running face_server.py
+# "remote" = laptop does all work, Pi just sends frames (recommended — no dlib on Pi)
+# "auto"   = remote first, local fallback (requires face_recognition installed on Pi)
+# "local"  = Pi does everything locally (slow, requires dlib)
+FACE_DETECTION_MODE = os.getenv("FACE_DETECTION_MODE", "remote")
+FACE_SERVER_URL = os.getenv("FACE_SERVER_URL", "http://192.168.1.50:5001")
 FACE_MATCH_TOLERANCE = 0.6
 KNOWN_FACES_DIR = "known_faces"
 

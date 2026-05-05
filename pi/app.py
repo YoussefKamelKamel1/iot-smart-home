@@ -189,7 +189,7 @@ def process_sensor_update(state):
         shared_state["room_occupied"] = True
         if shared_state["lights_auto"]:
             serial_reader.send_command("LED_RED")
-            serial_reader.send_command("LED_GREEN")
+            serial_reader.send_command("LED_GRN")
             shared_state["lights_on"] = True
         telegram_bot.send_alert("Room is now occupied")
 
@@ -211,7 +211,12 @@ def process_sensor_update(state):
 
 
 def process_face_detection():
-    result, confidence_or_frame = face_detector.detect_faces()
+    frame = face_detector.fetch_frame_from_camera()
+    if frame is None:
+        log_event("FACE_NONE", "Camera unreachable for face detection")
+        return
+
+    result, confidence = face_detector.detect_faces(frame=frame)
     if result is None:
         return
 
@@ -219,15 +224,11 @@ def process_face_detection():
         log_event("FACE_NONE", "No face detected in frame")
         return
 
-    snapshot_path = ""
-    if isinstance(confidence_or_frame, float):
-        snapshot_path = ""
-    else:
-        snapshot_path = face_detector.save_snapshot(confidence_or_frame, "face")
+    snapshot_path = face_detector.save_snapshot(frame, "face")
 
     if result == "Unknown":
-        log_event("FACE_UNKNOWN", f"Unknown person — confidence: {confidence_or_frame:.2f}")
-        log_face_detection("Unknown", confidence_or_frame, snapshot_path)
+        log_event("FACE_UNKNOWN", f"Unknown person — confidence: {confidence:.2f}")
+        log_face_detection("Unknown", confidence, snapshot_path)
         shared_state["last_face"] = "Unknown person detected!"
         serial_reader.send_command("LED_RED")
         update_pi_lcd("Door: Unknown!", "Alert!")
@@ -238,10 +239,10 @@ def process_face_detection():
             )
             telegram_bot.send_photo(abs_path, "Unknown person")
     else:
-        log_event("FACE_KNOWN", f"Recognized: {result} — confidence: {confidence_or_frame:.2f}")
-        log_face_detection(result, confidence_or_frame, snapshot_path)
+        log_event("FACE_KNOWN", f"Recognized: {result} — confidence: {confidence:.2f}")
+        log_face_detection(result, confidence, snapshot_path)
         shared_state["last_face"] = f"Welcome, {result}!"
-        serial_reader.send_command("LED_GREEN")
+        serial_reader.send_command("LED_GRN")
         serial_reader.send_command(f"LCD:Welcome {result}")
         update_pi_lcd("Door: Person!", f"Welcome {result}")
         telegram_bot.send_alert(f"Welcome home, {result}!")
@@ -397,7 +398,7 @@ def api_lights_toggle():
 @app.route("/api/lights/on", methods=["POST"])
 def api_lights_on():
     serial_reader.send_command("LED_RED")
-    serial_reader.send_command("LED_GREEN")
+    serial_reader.send_command("LED_GRN")
     shared_state["lights_on"] = True
     shared_state["lights_auto"] = False
     log_event("LIGHTS_ON", "Lights turned on manually")
@@ -509,8 +510,6 @@ def start_background_tasks():
     pi_lcd.write_both("Smart Home", "System Ready")
 
     face_detector.load_known_faces()
-    if not face_detector.known_encodings:
-        face_detector.load_cached_encodings()
 
     telegram_bot = TelegramBot(
         state_ref=shared_state,

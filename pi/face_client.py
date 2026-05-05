@@ -65,8 +65,12 @@ class FaceDetector:
             return
         self._local_loaded = True
 
-        import face_recognition
-        import pickle
+        try:
+            import face_recognition
+            import pickle
+        except ImportError:
+            print("[FaceClient] face_recognition not installed — local detection unavailable")
+            return
 
         faces_dir = os.path.join(
             os.path.dirname(os.path.abspath(__file__)), config.KNOWN_FACES_DIR

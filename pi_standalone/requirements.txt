@@ -1,0 +1,32 @@
+# Smart Home Standalone - Raspberry Pi Dependencies
+# ==============================================================
+# No Arduino, no ESP32 — everything runs on the Raspberry Pi.
+# Face detection is offloaded to the laptop camera server.
+#
+# Install on the Pi:
+#   source venv/bin/activate
+#   pip install -r pi_standalone/requirements.txt
+
+# ---- Core backend ----
+flask>=2.3,<4
+flask-socketio>=5.3,<6
+
+# ---- Image handling & HTTP ----
+opencv-python-headless>=4.8
+Pillow>=10
+requests>=2.31
+
+# ---- Telegram alerts & bot ----
+python-telegram-bot[job-queue]>=20.3
+
+# ---- Numeric processing ----
+numpy>=1.24,<2
+
+# ---- Environment secrets (.env file) ----
+python-dotenv>=1.0
+
+# ---- Raspberry Pi GPIO ----
+RPi.GPIO>=0.7.1
+
+# ---- MQTT cloud bridge (AWS IoT Core) ----
+paho-mqtt>=1.6,<2

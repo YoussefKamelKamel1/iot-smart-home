@@ -1,0 +1,21 @@
+# Smart Home - Laptop Camera + Face Detection Server
+# ====================================================
+# Runs face_camsvr.py — captures from built-in webcam
+# and runs face_recognition in one process.
+#
+# Setup (choose your OS):
+#
+#   Windows:  setup.bat
+#   Linux/Mac: bash setup.sh
+#
+#   Or manual:
+#     python -m venv venv
+#     source venv/bin/activate       # Linux/Mac
+#     venv\Scripts\activate          # Windows
+#     pip install -r requirements.txt
+
+flask>=2.3,<4
+face_recognition>=1.4
+opencv-python>=4.8       # full package (not headless) — needed for cv2.VideoCapture
+numpy>=1.24,<2
+python-dotenv>=1.0

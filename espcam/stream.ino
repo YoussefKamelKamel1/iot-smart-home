@@ -1,12 +1,11 @@
 #include <Arduino.h>
-
 #include "esp_camera.h"
 #include <WiFi.h>
 
 #include "board_config.h"
 
-const char *ssid     = "Red";
-const char *password = "Red123456";
+const char *ssid     = "Iot";
+const char *password = "Iot123@@";
 
 void startCameraServer();
 void setupLedFlash();
@@ -15,7 +14,7 @@ void setup() {
   Serial.begin(115200);
   Serial.setDebugOutput(true);
   Serial.println();
-
+                              
   camera_config_t config;
   config.ledc_channel = LEDC_CHANNEL_0;
   config.ledc_timer   = LEDC_TIMER_0;
@@ -37,7 +36,6 @@ void setup() {
   config.pin_reset    = RESET_GPIO_NUM;
   config.xclk_freq_hz = 20000000;
 
-  // ---- FIXED: no overrides below, these stay as set ----
   config.pixel_format = PIXFORMAT_RGB565;
   config.frame_size   = FRAMESIZE_QQVGA;  // 160x120 — fits in DRAM
   config.grab_mode    = CAMERA_GRAB_WHEN_EMPTY;
@@ -45,9 +43,6 @@ void setup() {
   config.jpeg_quality = 12;
   config.fb_count     = 1;
 
-  // ---- REMOVED the if/else block that was overriding frame_size ----
-
-  // camera init
   esp_err_t err = esp_camera_init(&config);
   if (err != ESP_OK) {
     Serial.printf("Camera init failed with error 0x%x\n", err);
