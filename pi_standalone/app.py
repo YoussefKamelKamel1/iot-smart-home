@@ -36,13 +36,13 @@ from database import (
     get_sensor_history,
     get_face_log,
 )
-from telegram_bot import TelegramBot
+from cloud_client import CloudClient
 from lcd_driver import StandaloneLCD
 
 
 # ---- App Setup ----
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "smart-home-standalone-secret"
+app.config["SECRET_KEY"] = "smarthome-standalone-secret"
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
 
 
@@ -71,79 +71,7 @@ sensors = None
 actuators = None
 face_detector = None
 pi_lcd = None
-telegram_bot = None
-mqtt_client = None
-
-
-# ---- MQTT Cloud Bridge ----
-class MQTTBridge:
-    """MQTT client for AWS IoT Core — identical protocol to original pi/app.py."""
-
-    def __init__(self):
-        self.client = None
-        self.connected = False
-
-    def connect(self):
-        if not config.MQTT_ENABLED:
-            print("[MQTTBridge] MQTT disabled in config")
-            return False
-        try:
-            import paho.mqtt.client as mqtt
-
-            self.client = mqtt.Client(client_id=config.MQTT_CLIENT_ID)
-            self.client.tls_set(
-                ca_certs=config.MQTT_CA_PATH,
-                certfile=config.MQTT_CERT_PATH,
-                keyfile=config.MQTT_KEY_PATH,
-            )
-            self.client.on_connect = self._on_connect
-            self.client.on_message = self._on_message
-            self.client.connect(config.MQTT_ENDPOINT, config.MQTT_PORT, 60)
-            self.client.loop_start()
-            print("[MQTTBridge] Connecting to AWS IoT Core...")
-            return True
-        except ImportError:
-            print("[MQTTBridge] paho-mqtt not installed")
-            return False
-        except Exception as e:
-            print(f"[MQTTBridge] Connection error: {e}")
-            return False
-
-    def _on_connect(self, client, userdata, flags, rc):
-        if rc == 0:
-            self.connected = True
-            shared_state["mqtt_connected"] = True
-            print("[MQTTBridge] Connected to AWS IoT Core")
-            client.subscribe("smart-home/+/command")
-        else:
-            print(f"[MQTTBridge] Connection failed, rc={rc}")
-
-    def _on_message(self, client, userdata, msg):
-        try:
-            payload = json.loads(msg.payload.decode())
-            print(f"[MQTTBridge] Received: {msg.topic} -> {payload}")
-            if payload.get("action") == "lock":
-                actuators.lock_door()
-                shared_state["door_locked"] = True
-                log_event("DOOR_LOCK", "Locked via cloud")
-            elif payload.get("action") == "unlock":
-                actuators.unlock_door()
-                shared_state["door_locked"] = False
-                log_event("DOOR_UNLOCK", "Unlocked via cloud")
-        except Exception as e:
-            print(f"[MQTTBridge] Message error: {e}")
-
-    def publish(self, topic, data):
-        if self.client and self.connected:
-            try:
-                self.client.publish(topic, json.dumps(data), qos=1, retain=False)
-            except Exception as e:
-                print(f"[MQTTBridge] Publish error: {e}")
-
-    def disconnect(self):
-        if self.client:
-            self.client.loop_stop()
-            self.client.disconnect()
+cloud_client = None
 
 
 # ---- LCD Helpers ----
@@ -196,8 +124,8 @@ def process_sensor_update(state):
         log_event("MOTION_DOOR", f"Person detected at door — distance: {state['door_dist']} cm")
         shared_state["last_event"] = "Person at door!"
         update_lcd("Door: Person!", "Checking...")
-        if telegram_bot:
-            telegram_bot.send_alert(
+        if cloud_client:
+            cloud_client.send_alert(
                 f"Person detected at front door! Distance: {state['door_dist']} cm"
             )
         threading.Thread(target=process_face_detection, daemon=True).start()
@@ -216,8 +144,8 @@ def process_sensor_update(state):
             shared_state["lights_on"] = True
             shared_state["led_red"] = 1
             shared_state["led_green"] = 1
-        if telegram_bot:
-            telegram_bot.send_alert("Room is now occupied")
+        if cloud_client:
+            cloud_client.send_alert("Room is now occupied")
 
     if not room_occupied_now and prev_occupied:
         log_event("ROOM_EMPTY", "Room is now empty")
@@ -229,8 +157,8 @@ def process_sensor_update(state):
             shared_state["led_red"] = 0
             shared_state["led_green"] = 0
             shared_state["led_yellow"] = 0
-        if telegram_bot:
-            telegram_bot.send_alert("Room is now empty")
+        if cloud_client:
+            cloud_client.send_alert("Room is now empty")
 
     if state.get("door_locked") != prev_locked:
         action = "DOOR_LOCK" if state["door_locked"] else "DOOR_UNLOCK"
@@ -264,8 +192,8 @@ def process_face_detection():
             actuators.led_on("red")
             shared_state["led_red"] = 1
         update_lcd("Door: Unknown!", "Alert!")
-        if telegram_bot:
-            telegram_bot.send_alert("Unknown person detected at door!")
+        if cloud_client:
+            cloud_client.send_alert("Unknown person detected at door!")
     else:
         log_event("FACE_KNOWN", f"Recognized: {result} — confidence: {confidence:.2f}")
         log_face_detection(result, confidence, "")
@@ -274,8 +202,8 @@ def process_face_detection():
             actuators.led_on("green")
             shared_state["led_green"] = 1
         update_lcd("Door: Person!", f"Welcome {result}")
-        if telegram_bot:
-            telegram_bot.send_alert(f"Welcome home, {result}!")
+        if cloud_client:
+            cloud_client.send_alert(f"Welcome home, {result}!")
 
 
 # ---- Background Sensor Polling ----
@@ -319,17 +247,17 @@ def sensor_polling_loop():
                 },
             )
 
-            if mqtt_client and mqtt_client.connected:
-                mqtt_client.publish(
-                    "smart-home/pi/sensors",
+            if cloud_client:
+                mqtt_ok = cloud_client.publish_sensors(
                     {
                         "door_dist": state.get("door_dist", 999),
                         "room_dist": state.get("room_dist", 999),
                         "ir_motion": state.get("ir_motion", 0),
                         "door_locked": state.get("door_locked", True),
                         "timestamp": datetime.now().isoformat(),
-                    },
+                    }
                 )
+                shared_state["mqtt_connected"] = mqtt_ok
 
         time.sleep(config.CLOUD_PUBLISH_INTERVAL)
 
@@ -390,8 +318,8 @@ def api_door_lock():
     shared_state["door_locked"] = True
     update_lcd("Door: Clear ", "Locked")
     log_event("DOOR_LOCK", "Locked via dashboard")
-    if telegram_bot:
-        telegram_bot.send_alert("Door locked via dashboard")
+    if cloud_client:
+        cloud_client.send_alert("Door locked via dashboard")
     return jsonify({"success": True, "door_locked": True})
 
 
@@ -403,8 +331,8 @@ def api_door_unlock():
     shared_state["door_locked"] = False
     update_lcd("Door: Clear ", "Unlocked")
     log_event("DOOR_UNLOCK", "Unlocked via dashboard")
-    if telegram_bot:
-        telegram_bot.send_alert("Door unlocked via dashboard")
+    if cloud_client:
+        cloud_client.send_alert("Door unlocked via dashboard")
     return jsonify({"success": True, "door_locked": False})
 
 
@@ -499,41 +427,26 @@ def ws_face_log():
 # ---- Startup ----
 
 def start_background_tasks():
-    global sensors, actuators, face_detector, pi_lcd, telegram_bot, mqtt_client
+    global sensors, actuators, face_detector, pi_lcd, cloud_client
 
     init_db()
 
-    # Initialize GPIO sensors and actuators
     sensors = SensorController()
     actuators = ActuatorController()
 
-    # Initialize LCD
     pi_lcd = StandaloneLCD()
     pi_lcd.write_both("Smart Home", "Standalone Ready")
 
-    # Initialize face detection client (talks to laptop server)
     face_detector = FaceDetector()
 
-    # Telegram bot
-    telegram_bot = TelegramBot(
-        state_ref=shared_state,
-        actuator_ref=actuators,
-        mqtt_ref=mqtt_client,
-    )
-    telegram_bot.start()
+    # Cloud bridge — all internet traffic goes through the laptop
+    cloud_client = CloudClient()
 
-    # MQTT cloud bridge
-    mqtt_client = MQTTBridge()
-    mqtt_connected = mqtt_client.connect()
-    shared_state["mqtt_connected"] = mqtt_connected
-
-    # Start sensor polling
     poll_thread = threading.Thread(target=sensor_polling_loop, daemon=True)
     poll_thread.start()
 
     print("[App] Background tasks started")
-    print(f"[App] Face server: {config.FACE_SERVER_URL}")
-    print(f"[App] MQTT: {'enabled' if mqtt_connected else 'disabled'}")
+    print(f"[App] Face server + cloud hub: {config.FACE_SERVER_URL}")
 
 
 if __name__ == "__main__":

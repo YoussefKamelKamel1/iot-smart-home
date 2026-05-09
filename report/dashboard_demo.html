@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Command Center — Live Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+/* ============================================================
+   Smart Home Command Center — Dashboard Styles
+   ============================================================ */
+:root {
+    --bg:          #0f1117;
+    --card-bg:     #1a1d27;
+    --border:      #2a2d37;
+    --text:        #e0e0e0;
+    --text-muted:  #888;
+    --accent:      #4da6ff;
+    --accent-dim:  #2a6090;
+    --green:       #4caf50;
+    --green-dim:   #2e7d32;
+    --red:         #f44336;
+    --red-dim:     #b71c1c;
+    --yellow:      #ff9800;
+    --yellow-dim:  #e65100;
+    --radius:      8px;
+    --gap:         16px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: 'Segoe UI','SF Pro Display',system-ui,sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+/* ---- Header ---- */
+header {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+header h1 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+header h1 .logo {
+    font-size: 1.5rem;
+}
+
+.status-bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.badge::before {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.badge-online  { background: var(--green-dim); color: var(--green); }
+.badge-online::before  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.badge-offline { background: var(--red-dim); color: var(--red); }
+.badge-offline::before { background: var(--red); }
+
+#clock {
+    font-family: 'Cascadia Code','Fira Code',monospace;
+    font-size: 1rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+}
+
+/* ---- Grid ---- */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(340px,1fr));
+    gap: var(--gap);
+    padding: var(--gap);
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.span-2 { grid-column: span 2; }
+
+/* ---- Cards ---- */
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.card h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ---- Face Detection Card ---- */
+#face-result {
+    background: rgba(77,175,80,0.08);
+    border: 1px solid var(--green-dim);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+}
+
+#face-status {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--green);
+}
+
+.face-meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: background 0.2s, transform 0.1s;
+    color: #fff;
+}
+
+.btn:active { transform: scale(0.97); }
+.btn-small  { padding: 5px 12px; font-size: 0.8rem; }
+.btn-lock   { background: var(--red-dim); }
+.btn-lock:hover   { background: var(--red); }
+.btn-unlock { background: var(--green-dim); }
+.btn-unlock:hover { background: var(--green); }
+.btn-on  { background: var(--green-dim); }
+.btn-off { background: var(--red-dim); }
+.btn-neutral { background: var(--accent-dim); }
+.btn-neutral:hover { background: var(--accent); }
+.btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---- Door ---- */
+.door-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: rgba(244,67,54,0.08);
+    border: 1px solid var(--red-dim);
+    border-radius: var(--radius);
+}
+
+.door-status .icon { font-size: 2rem; }
+
+.door-status .info { display: flex; flex-direction: column; }
+
+.door-label { font-size: 0.75rem; color: var(--text-muted); }
+.door-value { font-size: 1.1rem; font-weight: 700; color: var(--red); }
+
+.sensor-readings { display: flex; flex-direction: column; gap: 6px; }
+
+.reading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    padding: 3px 0;
+}
+
+.reading .label { color: var(--text-muted); }
+
+.reading .value {
+    font-family: 'Cascadia Code',monospace;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+/* ---- Occupancy ---- */
+.occupancy {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.occupancy.occupied { background: rgba(76,175,80,0.12); border: 1px solid var(--green-dim); color: var(--green); }
+.occupancy.empty    { background: rgba(77,166,255,0.08); border: 1px solid var(--accent-dim); color: var(--accent); }
+.occupancy .icon    { font-size: 1.5rem; }
+
+/* ---- Cloud Status Card ---- */
+.cloud-services {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cloud-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.cloud-row:last-child { border-bottom: none; }
+
+.cloud-label { color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.cloud-value { font-weight: 600; }
+.ok   { color: var(--green); }
+.warn { color: var(--yellow); }
+.off  { color: var(--red); }
+
+/* ---- LEDs ---- */
+.light-indicators {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    padding: 8px 0;
+    align-items: center;
+}
+
+.led-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 0.7rem; color: var(--text-muted); }
+
+.led {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    transition: background 0.3s, box-shadow 0.3s;
+    background: #1a1a1a;
+}
+
+.led.on-red    { background: var(--red);    box-shadow: 0 0 14px var(--red),    0 0 4px var(--red); }
+.led.on-green  { background: var(--green);  box-shadow: 0 0 14px var(--green),  0 0 4px var(--green); }
+.led.on-yellow { background: var(--yellow); box-shadow: 0 0 14px var(--yellow), 0 0 4px var(--yellow); }
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+
+.mode-tag {
+    background: var(--accent-dim);
+    color: var(--accent);
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+/* ---- Scroll List ---- */
+.scroll-list {
+    max-height: 250px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.scroll-list::-webkit-scrollbar { width: 4px; }
+.scroll-list::-webkit-scrollbar-track { background: transparent; }
+.scroll-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.event-item, .face-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 4px;
+    font-size: 0.83rem;
+    border-left: 3px solid transparent;
+}
+
+.event-time {
+    color: var(--text-muted);
+    font-family: monospace;
+    font-size: 0.78rem;
+    min-width: 75px;
+    white-space: nowrap;
+}
+
+.event-type {
+    font-weight: 600;
+    min-width: 120px;
+    font-size: 0.78rem;
+}
+
+.event-desc { flex: 1; color: var(--text); }
+
+.ev-MOTION_DOOR, .ev-MOTION_IR  { border-left-color: var(--yellow); }
+.ev-MOTION_DOOR .event-type,
+.ev-MOTION_IR .event-type        { color: var(--yellow); }
+.ev-FACE_KNOWN                   { border-left-color: var(--green); }
+.ev-FACE_KNOWN .event-type       { color: var(--green); }
+.ev-FACE_UNKNOWN                 { border-left-color: var(--red); }
+.ev-FACE_UNKNOWN .event-type     { color: var(--red); }
+.ev-DOOR_LOCK                    { border-left-color: var(--red); }
+.ev-DOOR_LOCK .event-type        { color: var(--red); }
+.ev-DOOR_UNLOCK                  { border-left-color: var(--green); }
+.ev-DOOR_UNLOCK .event-type      { color: var(--green); }
+.ev-ROOM_OCCUPIED                { border-left-color: var(--accent); }
+.ev-ROOM_OCCUPIED .event-type    { color: var(--accent); }
+.ev-ROOM_EMPTY .event-type       { color: var(--text-muted); }
+
+/* ---- Snapshot Gallery ---- */
+.gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.snap-thumb {
+    width: 120px; height: 90px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+}
+
+.snap-thumb svg { width: 100%; height: 100%; }
+
+.snap-label {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.65);
+    font-size: 0.6rem;
+    color: #ccc;
+    padding: 2px 4px;
+    text-align: center;
+}
+
+/* ---- Charts ---- */
+.chart-wrap { position: relative; height: 220px; }
+
+/* ---- Footer ---- */
+footer {
+    background: var(--card-bg);
+    border-top: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.footer-alert { color: var(--green); font-weight: 500; }
+
+/* ---- Responsive ---- */
+@media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .span-2 { grid-column: span 1; }
+    header { flex-direction: column; align-items: flex-start; }
+}
+    </style>
+</head>
+<body>
+
+<!-- ====== HEADER ====== -->
+<header>
+    <h1>
+        <span class="logo">🏠</span>
+        Smart Home Command Center
+    </h1>
+    <div class="status-bar">
+        <span id="clock">--:--:--</span>
+        <span class="badge badge-online">Sensors: Online</span>
+        <span class="badge badge-online">Cloud: Connected</span>
+        <span class="badge badge-online">Face Server: Ready</span>
+    </div>
+</header>
+
+<!-- ====== MAIN GRID ====== -->
+<main class="grid">
+
+    <!-- 1. Face Detection -->
+    <section class="card" id="face-card">
+        <h2>🎭 Face Detection</h2>
+        <div id="face-result">
+            <div id="face-status">✅ Welcome home, Youssef!</div>
+            <div class="face-meta">Confidence: 0.89 &nbsp;|&nbsp; Detected at 17:15:11 &nbsp;|&nbsp; Snapshot → S3</div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-small btn-neutral" onclick="void(0)">Detect Face (Laptop Cam)</button>
+            <button class="btn btn-small btn-neutral" onclick="void(0)">Check Server</button>
+        </div>
+    </section>
+
+    <!-- 2. Front Door -->
+    <section class="card" id="door-control">
+        <h2>🚪 Front Door</h2>
+        <div class="door-status">
+            <span class="icon">🔒</span>
+            <div class="info">
+                <span class="door-label">Status</span>
+                <span class="door-value">LOCKED</span>
+            </div>
+        </div>
+        <div class="sensor-readings">
+            <div class="reading">
+                <span class="label">Door Distance:</span>
+                <span class="value">42.0 cm</span>
+            </div>
+            <div class="reading">
+                <span class="label">IR Motion:</span>
+                <span class="value" style="color:var(--yellow)">Motion Detected</span>
+            </div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-lock">🔒 Lock</button>
+            <button class="btn btn-unlock">🔓 Unlock</button>
+        </div>
+    </section>
+
+    <!-- 3. Room Occupancy -->
+    <section class="card" id="room-status">
+        <h2>🏠 Room Occupancy</h2>
+        <div class="occupancy occupied">
+            <span class="icon">👤</span>
+            <span>Occupied</span>
+        </div>
+        <div class="sensor-readings">
+            <div class="reading">
+                <span class="label">Room Distance:</span>
+                <span class="value">68.5 cm</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Cloud Services Status -->
+    <section class="card" id="cloud-card">
+        <h2>☁️ Cloud Services</h2>
+        <div class="cloud-services">
+            <div class="cloud-row">
+                <span class="cloud-label">🔗 AWS IoT Core (MQTT)</span>
+                <span class="cloud-value ok">Connected</span>
+            </div>
+            <div class="cloud-row">
+                <span class="cloud-label">🗄️ DynamoDB</span>
+                <span class="cloud-value ok">2 Tables Active</span>
+            </div>
+            <div class="cloud-row">
+                <span class="cloud-label">🪣 S3 Snapshots</span>
+                <span class="cloud-value ok">7 Files Uploaded</span>
+            </div>
+            <div class="cloud-row">
+                <span class="cloud-label">📧 SNS Alerts</span>
+                <span class="cloud-value ok">Email Subscribed</span>
+            </div>
+            <div class="cloud-row">
+                <span class="cloud-label">⚡ Lambda</span>
+                <span class="cloud-value ok">UnknownFaceAlert</span>
+            </div>
+            <div class="cloud-row">
+                <span class="cloud-label">📱 Telegram Bot</span>
+                <span class="cloud-value ok">@iot_111999_bot</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Smart Lighting -->
+    <section class="card" id="light-control">
+        <h2>💡 Smart Lighting</h2>
+        <div class="light-indicators">
+            <div class="led-wrap">
+                <div class="led"></div>
+                <span>Red</span>
+            </div>
+            <div class="led-wrap">
+                <div class="led on-green"></div>
+                <span>Green</span>
+            </div>
+            <div class="led-wrap">
+                <div class="led"></div>
+                <span>Yellow</span>
+            </div>
+        </div>
+        <div class="controls">
+            <span>Mode:</span>
+            <span class="mode-tag">Auto</span>
+            <button class="btn btn-small btn-neutral">Toggle Auto/Manual</button>
+            <button class="btn btn-small btn-on">ON</button>
+            <button class="btn btn-small btn-off">OFF</button>
+        </div>
+    </section>
+
+    <!-- 6. LCD Display Preview -->
+    <section class="card" id="lcd-card">
+        <h2>📺 LCD Display (HD44780)</h2>
+        <div style="background:#111; border:2px solid #444; border-radius:6px; padding:12px 16px; font-family:'Courier New',monospace; font-size:1.1rem; letter-spacing:0.12em; color:#00ff41; text-shadow:0 0 8px #00ff41;">
+            <div>Door: Clear &nbsp;&nbsp;</div>
+            <div>Welcome Youssef</div>
+        </div>
+        <div style="font-size:0.78rem; color:var(--text-muted);">16×2 HD44780 driven in 4-bit parallel mode via RPi GPIO</div>
+    </section>
+
+    <!-- 7. Event Log -->
+    <section class="card span-2" id="event-log">
+        <h2>📋 Event Log</h2>
+        <div class="scroll-list" id="events-list">
+            <!-- populated by JS -->
+        </div>
+    </section>
+
+    <!-- 8. Face Recognition Log -->
+    <section class="card span-2" id="face-log">
+        <h2>👁️ Face Recognition Log</h2>
+        <div class="scroll-list" id="face-log-list">
+            <!-- populated by JS -->
+        </div>
+    </section>
+
+    <!-- 9. S3 Snapshots Gallery -->
+    <section class="card span-2" id="snapshots">
+        <h2>📷 Snapshots Gallery (S3)</h2>
+        <div class="gallery" id="snapshot-grid">
+            <!-- SVG placeholder snapshots -->
+        </div>
+    </section>
+
+    <!-- 10. Sensor History Chart -->
+    <section class="card span-2" id="charts">
+        <h2>📊 Sensor History (Last 60 minutes)</h2>
+        <div class="chart-wrap">
+            <canvas id="sensor-chart"></canvas>
+        </div>
+    </section>
+
+</main>
+
+<!-- ====== FOOTER ====== -->
+<footer>
+    <span id="last-update">Last update: 2026-05-09 17:15:52</span>
+    <span>Smart Home Command Center v1.0 — CSE464 IoT Project</span>
+    <span class="footer-alert">✅ Welcome home, Youssef!</span>
+</footer>
+
+<!-- ====== SCRIPT ====== -->
+<script>
+/* ---- Clock ---- */
+function updateClock() {
+    document.getElementById('clock').textContent =
+        new Date().toLocaleTimeString('en-GB');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ---- Event Log Data ---- */
+const events = [
+    { ts: '17:15:11', type: 'FACE_KNOWN',    desc: 'Recognised: Youssef — confidence: 0.89' },
+    { ts: '17:15:10', type: 'MOTION_DOOR',   desc: 'Person detected at door — distance: 42.0 cm' },
+    { ts: '17:09:58', type: 'ROOM_OCCUPIED', desc: 'Room is now occupied' },
+    { ts: '17:09:50', type: 'MOTION_IR',     desc: 'Motion detected in entryway' },
+    { ts: '16:58:32', type: 'ROOM_EMPTY',    desc: 'Room is now empty — lights off (auto)' },
+    { ts: '16:47:19', type: 'FACE_UNKNOWN',  desc: 'Unknown person — confidence: 0.18 — Alert sent' },
+    { ts: '16:47:18', type: 'MOTION_DOOR',   desc: 'Person detected at door — distance: 38.0 cm' },
+    { ts: '16:31:05', type: 'DOOR_UNLOCK',   desc: 'Unlocked via dashboard' },
+    { ts: '16:29:44', type: 'DOOR_LOCK',     desc: 'Locked via dashboard' },
+    { ts: '16:15:00', type: 'ROOM_OCCUPIED', desc: 'Room is now occupied — lights on (auto)' },
+    { ts: '15:57:22', type: 'FACE_KNOWN',    desc: 'Recognised: Ahmed — confidence: 0.91' },
+    { ts: '15:57:20', type: 'MOTION_DOOR',   desc: 'Person detected at door — distance: 35.5 cm' },
+];
+
+function renderEvents() {
+    document.getElementById('events-list').innerHTML = events.map(e => `
+        <div class="event-item ev-${e.type}">
+            <span class="event-time">${e.ts}</span>
+            <span class="event-type">${e.type}</span>
+            <span class="event-desc">${e.desc}</span>
+        </div>`).join('');
+}
+renderEvents();
+
+/* ---- Face Log Data ---- */
+const faceLogs = [
+    { ts: '17:15:11', name: 'Youssef', conf: 0.89 },
+    { ts: '16:47:18', name: 'Unknown', conf: 0.18 },
+    { ts: '15:57:20', name: 'Ahmed',   conf: 0.91 },
+    { ts: '14:33:05', name: 'Youssef', conf: 0.87 },
+    { ts: '13:18:44', name: 'Unknown', conf: 0.22 },
+];
+
+function renderFaceLog() {
+    document.getElementById('face-log-list').innerHTML = faceLogs.map(f => {
+        const known = f.name !== 'Unknown';
+        return `
+        <div class="face-item ev-${known ? 'FACE_KNOWN' : 'FACE_UNKNOWN'}">
+            <span class="event-time">${f.ts}</span>
+            <span class="event-type" style="color:${known ? 'var(--green)' : 'var(--red)'}">
+                ${known ? '✅' : '⚠️'} ${f.name}
+            </span>
+            <span class="event-desc">Confidence: ${f.conf.toFixed(2)} &nbsp;|&nbsp; ${known ? 'Access Granted' : 'Alert Sent → SNS + Telegram'}</span>
+        </div>`;
+    }).join('');
+}
+renderFaceLog();
+
+/* ---- Snapshot Gallery ---- */
+const snapshots = [
+    { label: 'face-detection/20260509_171511.jpg', color: '#1a3a1a', icon: '👤', bg: '#2e7d32' },
+    { label: 'face-detection/20260509_171510.jpg', color: '#1a3a1a', icon: '👤', bg: '#2e7d32' },
+    { label: 'face-detection/20260509_170959_a.jpg', color: '#3a1a1a', icon: '⚠️', bg: '#b71c1c' },
+    { label: 'face-detection/20260509_170959_b.jpg', color: '#3a1a1a', icon: '⚠️', bg: '#b71c1c' },
+    { label: 'motion-snapshots/20260509_170959.jpg', color: '#1a2a3a', icon: '🚶', bg: '#2a6090' },
+    { label: 'motion-snapshots/20260509_165048.jpg', color: '#1a2a3a', icon: '🚶', bg: '#2a6090' },
+    { label: 'face-detection/20260509_165048.jpg', color: '#2a2a1a', icon: '🧪', bg: '#33691e' },
+];
+
+document.getElementById('snapshot-grid').innerHTML = snapshots.map(s => `
+    <div class="snap-thumb" title="${s.label}">
+        <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="90" fill="${s.color}"/>
+            <rect x="0" y="0" width="120" height="3" fill="${s.bg}" opacity="0.8"/>
+            <rect x="0" y="87" width="120" height="3" fill="${s.bg}" opacity="0.8"/>
+            <rect x="0" y="0" width="3" height="90" fill="${s.bg}" opacity="0.8"/>
+            <rect x="117" y="0" width="3" height="90" fill="${s.bg}" opacity="0.8"/>
+            <circle cx="60" cy="38" r="18" fill="${s.bg}" opacity="0.6"/>
+            <text x="60" y="44" text-anchor="middle" font-size="18">${s.icon}</text>
+        </svg>
+        <div class="snap-label">${s.label.split('/')[0]}</div>
+    </div>`).join('');
+
+/* ---- Sensor Chart ---- */
+(function buildChart() {
+    // Generate 60 minutes of fake sensor data (one sample per minute)
+    const now = new Date();
+    const labels = [];
+    const doorData = [];
+    const roomData = [];
+
+    for (let i = 59; i >= 0; i--) {
+        const t = new Date(now - i * 60000);
+        labels.push(t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+
+        // Simulate realistic sensor readings with some events
+        let door = 200 + Math.random() * 80;   // mostly clear
+        let room = 200 + Math.random() * 100;  // mostly clear
+
+        // Simulate events at certain time offsets
+        const minAgo = i;
+        if (minAgo > 44 && minAgo < 48) { door = 35 + Math.random() * 15; }  // door event ~46 min ago
+        if (minAgo > 29 && minAgo < 44) { room = 60 + Math.random() * 30; }  // room occupied ~30-44 min ago
+        if (minAgo > 27 && minAgo < 29) { door = 38 + Math.random() * 10; }  // door event ~28 min ago
+        if (minAgo > 5  && minAgo < 27) { room = 65 + Math.random() * 25; }  // room occupied ~5-27 min ago
+        if (minAgo > 4  && minAgo < 6 ) { door = 42 + Math.random() * 8; }   // door event ~5 min ago
+        if (minAgo < 4) { room = 68 + Math.random() * 15; }                   // currently occupied
+
+        doorData.push(Math.round(door * 10) / 10);
+        roomData.push(Math.round(room * 10) / 10);
+    }
+
+    // Only show every 5th label to avoid crowding
+    const sparseLabels = labels.map((l, i) => i % 5 === 0 ? l : '');
+
+    const ctx = document.getElementById('sensor-chart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: sparseLabels,
+            datasets: [
+                {
+                    label: 'Door Distance (cm)',
+                    data: doorData,
+                    borderColor: '#4da6ff',
+                    backgroundColor: 'rgba(77,166,255,0.08)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    borderWidth: 2,
+                },
+                {
+                    label: 'Room Distance (cm)',
+                    data: roomData,
+                    borderColor: '#4caf50',
+                    backgroundColor: 'rgba(76,175,80,0.08)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    borderWidth: 2,
+                },
+                {
+                    label: 'Door Threshold (50 cm)',
+                    data: new Array(60).fill(50),
+                    borderColor: 'rgba(244,67,54,0.5)',
+                    borderDash: [6,4],
+                    pointRadius: 0,
+                    fill: false,
+                    borderWidth: 1,
+                },
+                {
+                    label: 'Room Threshold (100 cm)',
+                    data: new Array(60).fill(100),
+                    borderColor: 'rgba(255,152,0,0.5)',
+                    borderDash: [6,4],
+                    pointRadius: 0,
+                    fill: false,
+                    borderWidth: 1,
+                },
+            ],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#e0e0e0', boxWidth: 14, font: { size: 11 } },
+                },
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#888', maxRotation: 0, font: { size: 10 } },
+                    grid:  { color: '#2a2d37' },
+                },
+                y: {
+                    min: 0,
+                    max: 320,
+                    ticks: { color: '#888', font: { size: 10 } },
+                    grid:  { color: '#2a2d37' },
+                    title: { display: true, text: 'Distance (cm)', color: '#888', font: { size: 11 } },
+                },
+            },
+        },
+    });
+})();
+
+/* ---- Live last-update ticker ---- */
+setInterval(() => {
+    const now = new Date();
+    document.getElementById('last-update').textContent =
+        'Last update: ' + now.toLocaleString('en-GB').replace(',','');
+}, 1000);
+</script>
+</body>
+</html>

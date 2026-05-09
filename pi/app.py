@@ -33,7 +33,7 @@ from lcd_parallel import ParallelLCD
 
 # ---- App Setup ----
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "smart-home-secret-key"
+app.config["SECRET_KEY"] = "smarthome-secret-key"
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
 
 # ---- Shared State ----
@@ -100,7 +100,7 @@ class MQTTBridge:
         if rc == 0:
             self.connected = True
             print("[MQTTBridge] Connected to AWS IoT Core")
-            client.subscribe("smart-home/+/command")
+            client.subscribe("smarthome/+/command")
         else:
             print(f"[MQTTBridge] Connection failed, rc={rc}")
 
@@ -287,7 +287,7 @@ def sensor_polling_loop():
 
             if mqtt_client and mqtt_client.connected:
                 mqtt_client.publish(
-                    "smart-home/pi/sensors",
+                    "smarthome/pi/sensors",
                     {
                         "door_dist": state.get("door_dist", 999),
                         "room_dist": state.get("room_dist", 999),

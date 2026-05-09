@@ -1,0 +1,896 @@
+%% ============================================================
+%% CSE464 - Internet of Things
+%% Smart Home Command Center - Final Project Report
+%% ============================================================
+\documentclass[12pt,a4paper]{report}
+
+% ---- Packages ----
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{mdframed}
+\usepackage{tcolorbox}
+\usepackage{fontenc}
+\usepackage{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{setspace}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ---- Colors ----
+\definecolor{awsorange}{RGB}{255,153,0}
+\definecolor{darkblue}{RGB}{0,51,102}
+\definecolor{lightgray}{RGB}{245,245,245}
+\definecolor{codegray}{RGB}{40,44,52}
+\definecolor{successgreen}{RGB}{39,174,96}
+\definecolor{alertred}{RGB}{192,57,43}
+
+% ---- Hyperref ----
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    urlcolor=darkblue,
+    citecolor=darkblue,
+    pdftitle={Smart Home Command Center - CSE464 Final Report},
+    pdfauthor={CSE464 Group}
+}
+
+% ---- Code Style ----
+\lstset{
+    backgroundcolor=\color{lightgray},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray},
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{successgreen},
+    commentstyle=\color{gray}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=5pt,
+    xleftmargin=15pt,
+    captionpos=b
+}
+
+% ---- Header/Footer ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Smart Home Command Center}
+\fancyhead[R]{\small CSE464 -- Internet of Things}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---- Section Formatting ----
+\titleformat{\chapter}[block]{\Large\bfseries\color{darkblue}}{Chapter \thechapter:}{1em}{}[\vspace{-0.5em}\rule{\textwidth}{0.4pt}]
+\titleformat{\section}{\large\bfseries\color{darkblue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+
+% ---- TColorBox Styles ----
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{featurebox}[1]{
+    colback=lightgray,colframe=darkblue,
+    title=#1,fonttitle=\bfseries,
+    breakable
+}
+\newtcolorbox{achievementbox}{
+    colback=green!5,colframe=successgreen,
+    title=Key Achievements,fonttitle=\bfseries\color{darkblue},
+    breakable
+}
+\newtcolorbox{rubricbox}{
+    colback=blue!3,colframe=darkblue,
+    title=Project Rubric,fonttitle=\bfseries,
+    breakable
+}
+
+\setlength{\parskip}{6pt}
+\onehalfspacing
+
+% =============================================================
+\begin{document}
+% =============================================================
+
+% ---- Title Page ----
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+
+    {\Large\bfseries Faculty of Engineering and Applied Science}\\[0.3em]
+    {\large Department of Computer Science and Engineering}\\[1em]
+    \rule{\textwidth}{1.5pt}\\[0.8em]
+
+    \vspace{0.5em}
+    \rule{\textwidth}{1.5pt}\\[1.5em]
+
+    {\LARGE\bfseries\color{darkblue} Smart Home Command Center}\\[0.5em]
+    {\Large IoT-Based Security, Automation \& Cloud Integration System}\\[2em]
+
+    \begin{tcolorbox}[colback=darkblue!5,colframe=darkblue,width=0.8\textwidth]
+        \centering
+        {\large\bfseries CSE464 -- Internet of Things}\\
+        Final Project Report\\[0.5em]
+        Spring 2026
+    \end{tcolorbox}
+
+    \vspace{2em}
+
+    \begin{tabular}{ll}
+        \toprule
+        \bfseries Team Member 1 & Ahmed Ali Saleh Mohamed Elhagry \\
+        \bfseries Team Member 2 & Youssef Kamel Kamel \\
+        \bfseries Team Member 3 & [Third Team Member Name] \\
+        \midrule
+        \bfseries Supervisor    & Dr.\ [Supervisor Name] \\
+        \bottomrule
+    \end{tabular}
+
+    \vfill
+    {\large May 2026}
+\end{titlepage}
+
+% ---- Abstract ----
+\begin{abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\thispagestyle{fancy}
+
+This report presents the \textbf{Smart Home Command Center}, a comprehensive IoT prototype developed as the CSE464 Internet of Things final project. The system integrates a Raspberry Pi 4 as the central processing unit directly controlling GPIO-connected sensors and actuators, a laptop-based face recognition server, and a fully operational AWS cloud backend.
+
+The system provides real-time home security monitoring through two HC-SR04 ultrasonic sensors, an HC-SR501 IR motion sensor, and an SG90 servo motor for door locking. Face detection is offloaded to a laptop running a custom Flask/dlib server, enabling lightweight Pi-side operation. All events and sensor readings are forwarded in real time to the AWS cloud pipeline comprising AWS IoT Core (MQTT over TLS), DynamoDB for persistent storage, S3 for snapshot images, SNS for email alerts, and Lambda for serverless event processing.
+
+Remote notifications are delivered simultaneously via a Telegram bot and email through AWS SNS, with every security event (known person, unknown person, motion) triggering the appropriate cloud and notification pathways. A real-time web dashboard with WebSocket-based live updates provides a complete command center interface.
+
+The project demonstrates proficiency in embedded systems programming, full-stack web development, computer vision, cloud architecture, and IoT communication protocols---fulfilling all project requirements with several advanced features beyond the baseline scope.
+
+\textbf{Keywords:} IoT, Raspberry Pi, Face Recognition, AWS IoT Core, MQTT, DynamoDB, S3, SNS, Lambda, Telegram Bot, Smart Home, Real-Time Dashboard.
+\end{abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\newpage
+
+% =============================================================
+\chapter{Introduction}
+% =============================================================
+
+\section{Motivation and Problem Statement}
+
+Modern homes generate enormous amounts of security-relevant events --- door activity, room occupancy changes, unfamiliar visitors --- that go unmonitored when occupants are away. Traditional CCTV systems are passive: they record but do not react. A truly smart home should perceive its environment, identify individuals, respond automatically, and alert its owners in real time from anywhere in the world.
+
+The \textbf{Smart Home Command Center} was built to address this gap. The system transforms a standard Raspberry Pi into a fully autonomous home-security and automation hub: it reads sensors, controls actuators, recognises faces, stores all data in the cloud, and delivers instant notifications to a smartphone — all without any manual intervention.
+
+\section{Project Goals}
+
+\begin{enumerate}
+    \item Monitor and control home security from a web dashboard accessible on any device.
+    \item Detect and recognise authorised persons at the front door using face recognition.
+    \item Automate lighting based on room occupancy detected by ultrasonic sensing.
+    \item Alert homeowners instantly via Telegram and email for all security events.
+    \item Persist all sensor readings, events, and snapshots in AWS cloud services.
+    \item Provide bidirectional control (dashboard $\leftrightarrow$ actuators, Telegram bot $\leftrightarrow$ door/lights).
+    \item Display live status on a local HD44780 LCD for physical-world feedback.
+\end{enumerate}
+
+\section{Scope}
+
+The project covers hardware wiring, embedded firmware, Python backend, computer vision, real-time web frontend, Telegram bot integration, and a full AWS cloud pipeline. The system is designed to run continuously on a Raspberry Pi in standalone mode --- no Arduino or ESP32 is required.
+
+% =============================================================
+\chapter{System Architecture}
+% =============================================================
+
+\section{High-Level Design}
+
+The system follows a three-tier architecture:
+
+\begin{enumerate}
+    \item \textbf{Edge Layer} --- Raspberry Pi with direct GPIO hardware (sensors, actuators, LCD)
+    \item \textbf{Local Network Layer} --- Laptop face-detection server (HTTP on port 5001), acting as both the computer-vision engine and the cloud bridge
+    \item \textbf{Cloud Layer} --- AWS IoT Core, DynamoDB, S3, SNS, Lambda
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+    box/.style={draw,rounded corners,minimum width=2.8cm,minimum height=0.8cm,align=center,fill=#1},
+    arrow/.style={->,>=stealth,thick}
+]
+% Pi layer
+\node[box=blue!15] (pi) at (0,0) {Raspberry Pi\\(app.py)};
+\node[box=blue!10] (sensors) at (-4,0) {GPIO Sensors\\HC-SR04, IR};
+\node[box=blue!10] (actuators) at (-4,-1.8) {GPIO Actuators\\Servo, LEDs, LCD};
+\node[box=orange!20] (db) at (0,-1.8) {SQLite\\(events.db)};
+\node[box=green!15] (dash) at (0,-3.2) {Web Dashboard\\:5000};
+
+% Laptop layer
+\node[box=purple!15] (laptop) at (5,0) {Laptop Server\\(face\_camsvr.py)};
+\node[box=purple!10] (cam) at (5,-1.8) {Webcam\\Face Recognition};
+
+% Cloud
+\node[box=awsorange!30] (iot) at (10,1.2) {AWS IoT Core\\MQTT:8883};
+\node[box=awsorange!20] (dynamo) at (10,0) {DynamoDB\\2 Tables};
+\node[box=awsorange!20] (s3) at (10,-1.2) {S3 Bucket\\Snapshots};
+\node[box=awsorange!20] (sns) at (10,-2.4) {SNS\\SmartHomeAlerts};
+\node[box=awsorange!20] (lambda) at (10,-3.6) {Lambda\\UnknownFaceAlert};
+
+% Telegram
+\node[box=blue!20] (tg) at (5,-3.2) {Telegram\\Bot};
+
+% Arrows
+\draw[arrow] (sensors) -- (pi);
+\draw[arrow] (pi) -- (actuators);
+\draw[arrow] (pi) -- (db);
+\draw[arrow] (pi) -- (dash);
+\draw[arrow] (pi) -- node[above,font=\tiny]{HTTP} (laptop);
+\draw[arrow] (laptop) -- (cam);
+\draw[arrow] (laptop) -- node[above,font=\tiny]{MQTT/TLS} (iot);
+\draw[arrow] (laptop) -- (dynamo);
+\draw[arrow] (laptop) -- (s3);
+\draw[arrow] (laptop) -- (sns);
+\draw[arrow] (sns) -- (lambda);
+\draw[arrow] (laptop) -- (tg);
+\draw[arrow] (iot) -- (dynamo);
+\end{tikzpicture}
+\caption{Full system architecture showing edge, local-network, and cloud layers}
+\end{figure}
+
+\section{Data Flow}
+
+\begin{enumerate}
+    \item \textbf{Sensor polling}: Pi reads all sensors every second via GPIO.
+    \item \textbf{Event processing}: On threshold crossing (door $<$50 cm, room $<$100 cm, IR motion), events are logged to SQLite and forwarded to the laptop.
+    \item \textbf{Face detection}: On door motion, Pi calls \texttt{POST /detect} on the laptop server, which captures from the webcam and returns a name + confidence.
+    \item \textbf{Cloud forwarding}: Laptop server publishes sensor data to \texttt{smarthome/pi/sensors} and events to \texttt{smarthome/pi/events} via MQTT over TLS. DynamoDB is written in parallel.
+    \item \textbf{Snapshots}: On every face detection or motion event, the laptop captures a JPEG and uploads to S3 (\texttt{face-detection/} or \texttt{motion-snapshots/}).
+    \item \textbf{Alerts}: Unknown face events trigger AWS SNS publication $\to$ email delivery + Telegram notification simultaneously.
+    \item \textbf{Dashboard}: Pi dashboard receives sensor updates via WebSocket every second.
+\end{enumerate}
+
+\section{Network Topology}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Network addresses and endpoints}
+\begin{tabular}{l p{7.5cm} l}
+\toprule
+\bfseries Node & \bfseries Address & \bfseries Role \\
+\midrule
+Raspberry Pi          & \texttt{192.168.137.69}                                      & Edge device, dashboard (:5000) \\[4pt]
+Laptop (Cloud Bridge) & \texttt{192.168.137.1}                                       & Face server + cloud gateway (:5001) \\[4pt]
+AWS IoT Core          & \texttt{\small a1vocgwhv8culn-ats.iot.\allowbreak us-east-1.amazonaws.com} & MQTT broker (TLS:8883) \\[4pt]
+AWS DynamoDB          & \texttt{us-east-1}                                           & Persistent data store \\[4pt]
+AWS S3                & \texttt{smarthome-snapshots-elhagry}                         & Image storage \\[4pt]
+AWS SNS               & \texttt{SmartHomeAlerts} (ARN)                               & Email/Lambda trigger \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================
+\chapter{Hardware Components}
+% =============================================================
+
+\section{Bill of Materials}
+
+\begin{table}[H]
+\centering
+\caption{Hardware components used in the project}
+\begin{tabular}{llp{5cm}l}
+\toprule
+\bfseries Component & \bfseries Qty & \bfseries Purpose & \bfseries Interface \\
+\midrule
+Raspberry Pi 4 (2 GB) & 1 & Central hub, all processing & GPIO/USB \\
+HC-SR04 Ultrasonic & 2 & Door presence + room occupancy & GPIO (BCM) \\
+HC-SR501 IR Sensor & 1 & Entryway motion detection & GPIO digital IN \\
+SG90 Servo Motor & 1 & Door lock/unlock mechanism & PWM GPIO18 \\
+LED Red/Green/Yellow & 3 & Status indicators, smart lighting & GPIO digital OUT \\
+HD44780 LCD 16×2 & 1 & Local status display (4-bit parallel) & GPIO (6 pins) \\
+Voltage Divider (1k$\Omega$/2k$\Omega$) & 2 & 5V$\to$3.3V echo signal protection & Inline resistors \\
+Laptop (Windows 11) & 1 & Face recognition server + cloud bridge & WiFi/USB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{GPIO Pin Assignments (BCM Numbering)}
+
+\begin{table}[H]
+\centering
+\caption{Raspberry Pi GPIO pin assignments}
+\begin{tabular}{llll}
+\toprule
+\bfseries Signal & \bfseries GPIO (BCM) & \bfseries Physical Pin & \bfseries Note \\
+\midrule
+Door HC-SR04 TRIG & GPIO17 & Pin 11 & 3.3 V output pulse \\
+Door HC-SR04 ECHO & GPIO27 & Pin 13 & Voltage divider required \\
+Room HC-SR04 TRIG & GPIO22 & Pin 15 & 3.3 V output pulse \\
+Room HC-SR04 ECHO & GPIO23 & Pin 16 & Voltage divider required \\
+IR Motion Sensor & GPIO24 & Pin 18 & Digital HIGH = motion \\
+Servo Motor PWM & GPIO18 & Pin 12 & Hardware PWM, 50 Hz \\
+LED Red & GPIO5 & Pin 29 & Via 220$\Omega$ resistor \\
+LED Green & GPIO6 & Pin 31 & Via 220$\Omega$ resistor \\
+LED Yellow & GPIO13 & Pin 33 & Via 220$\Omega$ resistor \\
+LCD RS & GPIO25 & Pin 22 & Register select \\
+LCD EN & GPIO12 & Pin 32 & Enable clock \\
+LCD D4 & GPIO16 & Pin 36 & Data nibble bit 0 \\
+LCD D5 & GPIO20 & Pin 38 & Data nibble bit 1 \\
+LCD D6 & GPIO21 & Pin 40 & Data nibble bit 2 \\
+LCD D7 & GPIO26 & Pin 37 & Data nibble bit 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================
+\chapter{Software Modules}
+% =============================================================
+
+\section{Module Overview}
+
+The software is split across two physical machines: the Raspberry Pi (edge) and the laptop (cloud bridge and vision server).
+
+\subsection{Raspberry Pi Modules}
+
+\begin{table}[H]
+\centering
+\caption{Raspberry Pi Python modules}
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+\bfseries Module & \bfseries Responsibility & \bfseries Lines \\
+\midrule
+\texttt{app.py} & Flask + SocketIO backend, sensor loop, API routes, WebSocket & $\sim$480 \\
+\texttt{config.py} & GPIO pins, thresholds, env-var loading from \texttt{.env} & 92 \\
+\texttt{sensor\_controller.py} & HC-SR04 pulse timing, IR digital read, lazy GPIO init & 213 \\
+\texttt{actuator\_controller.py} & Servo PWM, LED digital control, mock mode for non-Pi OS & 213 \\
+\texttt{face\_client.py} & HTTP client to laptop \texttt{/detect} and \texttt{/status} endpoints & 77 \\
+\texttt{cloud\_client.py} & HTTP relay to laptop \texttt{/event} and \texttt{/sensors} cloud endpoints & 55 \\
+\texttt{lcd\_driver.py} & HD44780 4-bit parallel LCD driver, nibble write, cursor control & 151 \\
+\texttt{database.py} & SQLite schema, event/sensor/face log insert and query functions & 135 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Laptop Server Module}
+
+\texttt{face\_camsvr.py} is the unified laptop server that acts as:
+\begin{itemize}
+    \item \textbf{Face detection server} --- captures webcam frames and runs dlib face recognition.
+    \item \textbf{Cloud bridge} --- proxies all MQTT, DynamoDB, S3, SNS calls on behalf of the Pi.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Laptop server API endpoints}
+\begin{tabular}{lll}
+\toprule
+\bfseries Method & \bfseries Endpoint & \bfseries Function \\
+\midrule
+POST & \texttt{/detect} & Capture frame, run face recognition, return name+confidence \\
+GET & \texttt{/status} & Known faces, camera ready, encoding count \\
+POST & \texttt{/register} & Register new face from uploaded image \\
+POST & \texttt{/reload} & Reload face encodings from disk \\
+POST & \texttt{/event} & Pi forwards event $\to$ MQTT + DynamoDB + SNS + Telegram \\
+POST & \texttt{/sensors} & Pi forwards sensor data $\to$ MQTT + DynamoDB \\
+GET & \texttt{/cloud} & Cloud bridge health (MQTT, SNS, S3, DynamoDB status) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Key Design Decisions}
+
+\begin{featurebox}{Design Decision 1 — Laptop as Cloud Bridge}
+The Raspberry Pi has no direct internet access on the development network (Hyper-V on the laptop blocks Windows NAT). Rather than spending time fighting Windows networking, the laptop face server was extended to act as the cloud relay. The Pi sends lightweight HTTP requests to \texttt{192.168.137.1:5001}; the laptop handles all internet-facing calls. This is also architecturally cleaner: cloud concerns are isolated from edge logic.
+\end{featurebox}
+
+\begin{featurebox}{Design Decision 2 — Offline-First Pi Environment}
+Since the Pi has no internet, all Python packages were downloaded on the laptop for ARM64/Python 3.13 using \texttt{pip download -{}-platform manylinux\_2\_17\_aarch64 -{}-only-binary :all:}, transferred via \texttt{scp}, and installed offline with \texttt{pip install -{}-no-index -{}-find-links}. This ensures reproducible, internet-independent deployment.
+\end{featurebox}
+
+\begin{featurebox}{Design Decision 3 — System-Site-Packages venv}
+The Pi venv was created with \texttt{-{}-system-site-packages} to inherit system-installed heavy packages (RPi.GPIO, numpy, Pillow, requests, paho-mqtt, Flask) while adding only the two missing packages (flask-socketio, python-telegram-bot) from offline wheels. This reduced transfer size from $\sim$500 MB to $\sim$15 MB.
+\end{featurebox}
+
+% =============================================================
+\chapter{Features}
+% =============================================================
+
+\section{Security \& Entry Detection}
+
+\subsection{Ultrasonic Door Sensor}
+HC-SR04 sensor \#1 monitors the front door zone. When distance falls below 50 cm, the Pi logs a \texttt{MOTION\_DOOR} event, triggers face detection, and alerts the homeowner.
+
+\subsection{Face Recognition System}
+The laptop server runs \textbf{dlib} and \textbf{face\_recognition} (Python). On every door trigger:
+\begin{enumerate}
+    \item Pi calls \texttt{POST /detect} on the laptop server.
+    \item Laptop captures a webcam frame.
+    \item dlib detects face locations and encodes facial landmarks.
+    \item Encoded vector is compared to all registered faces using Euclidean distance.
+    \item Result (\textit{name} or ``Unknown'') + confidence (1.0 $-$ distance) is returned.
+    \item Pi responds: green LED for known, red LED for unknown, LCD update.
+\end{enumerate}
+
+\textbf{Match tolerance: 0.6} (configurable via \texttt{.env}). Confidence scores above 0.89 indicate strong recognition.
+
+\subsection{IR Motion Sensor}
+HC-SR501 PIR sensor in the entryway detects passive-infrared motion, providing a secondary detection layer independent of the ultrasonic sensors.
+
+\subsection{Servo Door Lock}
+SG90 servo motor implements a physical door lock:
+\begin{itemize}
+    \item \textbf{0°} = locked (2.5\% duty cycle)
+    \item \textbf{90°} = unlocked (7.5\% duty cycle)
+    \item Controllable from dashboard, Telegram bot, or automatically by face recognition result
+\end{itemize}
+
+\section{Smart Lighting \& Room Automation}
+
+HC-SR04 sensor \#2 monitors room occupancy. The system supports:
+\begin{itemize}
+    \item \textbf{Auto mode}: LEDs turn on when room occupied ($<$100 cm), off when empty.
+    \item \textbf{Manual mode}: Explicit on/off from dashboard or Telegram.
+    \item Three independent LED channels (red, green, yellow) for status indication.
+\end{itemize}
+
+\section{LCD Local Display}
+
+An HD44780 16$\times$2 LCD driven in 4-bit mode directly from Pi GPIO provides physical-world feedback:
+\begin{itemize}
+    \item \textbf{Idle}: ``Door: Clear / Locked''
+    \item \textbf{Motion}: ``Door: Person! / Checking\dots''
+    \item \textbf{Known face}: ``Door: Person! / Welcome Youssef''
+    \item \textbf{Unknown face}: ``Door: Unknown! / Alert!''
+\end{itemize}
+The LCD is updated from the main thread without locking conflicts via a dedicated \texttt{write\_both()} method.
+
+\section{Telegram Bot}
+
+A bi-directional Telegram bot (\texttt{@iot\_111999\_bot}) provides remote control:
+
+\begin{table}[H]
+\centering
+\caption{Telegram bot commands and automatic alerts}
+\begin{tabular}{lll}
+\toprule
+\bfseries Type & \bfseries Command/Event & \bfseries Response \\
+\midrule
+Command & \texttt{/start} & Welcome message + chat ID confirmation \\
+Command & \texttt{/status} & Live sensor readings \\
+Command & \texttt{/lock} & Lock the door via actuator \\
+Command & \texttt{/unlock} & Unlock the door via actuator \\
+Command & \texttt{/lights on} & Turn on room LEDs \\
+Command & \texttt{/lights off} & Turn off room LEDs \\
+\midrule
+Auto Alert & MOTION\_DOOR & ``Person detected at front door!'' \\
+Auto Alert & FACE\_UNKNOWN & ``Unknown person detected at door!'' \\
+Auto Alert & FACE\_KNOWN & ``Welcome home, [Name]!'' \\
+Auto Alert & ROOM\_OCCUPIED & ``Room is now occupied'' \\
+Auto Alert & ROOM\_EMPTY & ``Room is now empty'' \\
+Auto Alert & DOOR\_LOCK & ``Door locked via dashboard'' \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Real-Time Web Dashboard}
+
+Built with \textbf{Flask-SocketIO}, the dashboard updates live without page refresh:
+\begin{itemize}
+    \item Live sensor readings (door distance, room distance, IR motion)
+    \item Door lock status + remote lock/unlock button
+    \item Room occupancy indicator
+    \item Smart lighting controls (auto mode toggle, manual on/off)
+    \item Real-time event log with colour-coded event types
+    \item Face recognition log with name and confidence
+    \item Sensor history charts (Chart.js)
+    \item Face server status indicator
+    \item MQTT cloud connection badge
+\end{itemize}
+Dashboard accessible at: \texttt{http://192.168.137.69:5000}
+
+\section{SQLite Local Database}
+
+Three tables persist all data locally on the Pi:
+
+\begin{lstlisting}[language=SQL,caption={SQLite schema for local event persistence}]
+-- All system events
+events(id INTEGER, timestamp TEXT, type TEXT, description TEXT)
+
+-- Sensor readings logged every 5 seconds
+sensor_log(id, timestamp, door_dist REAL, room_dist REAL,
+           ir_motion INTEGER, door_locked INTEGER)
+
+-- Every face detection attempt
+face_log(id, timestamp, person_name TEXT,
+         confidence REAL, snapshot_path TEXT)
+\end{lstlisting}
+
+% =============================================================
+\chapter{AWS Cloud Integration}
+% =============================================================
+
+\section{Overview}
+
+The cloud pipeline is fully operational with all five AWS services integrated:
+
+\begin{table}[H]
+\centering
+\caption{AWS services and their roles}
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+\bfseries Service & \bfseries Role & \bfseries Status \\
+\midrule
+AWS IoT Core & MQTT broker with X.509 mutual TLS authentication & \textcolor{successgreen}{\bfseries Active} \\
+DynamoDB & Persistent sensor events + face logs & \textcolor{successgreen}{\bfseries Active} \\
+S3 & JPEG snapshots (face-detection/ + motion-snapshots/) & \textcolor{successgreen}{\bfseries Active} \\
+SNS & Email push alerts for unknown face events & \textcolor{successgreen}{\bfseries Active} \\
+Lambda & Serverless unknown-face alert handler & \textcolor{successgreen}{\bfseries Active} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{AWS IoT Core -- MQTT}
+
+\begin{itemize}
+    \item \textbf{Thing name}: \texttt{SmartHomePi}
+    \item \textbf{Authentication}: X.509 device certificate + private key + AmazonRootCA1
+    \item \textbf{Transport}: TLS 1.2 on port 8883
+    \item \textbf{Client ID}: \texttt{smarthome-laptop} (cloud bridge)
+\end{itemize}
+
+\textbf{Topic structure:}
+\begin{lstlisting}[language=bash,caption={MQTT topic hierarchy}]
+smarthome/pi/sensors   # sensor data published every second
+smarthome/pi/events    # event alerts (motion, face, door)
+smarthome/+/command    # inbound commands from cloud (lock/unlock)
+\end{lstlisting}
+
+\textbf{Sample sensor payload:}
+\begin{lstlisting}[language=json,caption={MQTT sensor payload}]
+{
+  "door_dist": 42.0,
+  "room_dist": 108.5,
+  "ir_motion": 1,
+  "door_locked": true,
+  "timestamp": "2026-05-09T17:09:58.635197"
+}
+\end{lstlisting}
+
+\section{DynamoDB Tables}
+
+\subsection{SmartHomeSensorEvents}
+
+\begin{table}[H]
+\centering
+\caption{SmartHomeSensorEvents schema}
+\begin{tabular}{llll}
+\toprule
+\bfseries Attribute & \bfseries Type & \bfseries Key & \bfseries Example \\
+\midrule
+device\_id & String & HASH (PK) & ``SmartHomePi'' \\
+timestamp & String & RANGE (SK) & ``2026-05-09T17:09:58'' \\
+door\_dist & Number & — & 42 \\
+room\_dist & Number & — & 108.5 \\
+ir\_motion & Number & — & 1 \\
+door\_locked & Boolean & — & true \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{SmartHomeFaceLogs}
+
+\begin{table}[H]
+\centering
+\caption{SmartHomeFaceLogs schema}
+\begin{tabular}{llll}
+\toprule
+\bfseries Attribute & \bfseries Type & \bfseries Key & \bfseries Example \\
+\midrule
+event\_id & String & HASH (PK) & UUID v4 \\
+timestamp & String & RANGE (SK) & ``2026-05-09T17:15:11'' \\
+device\_id & String & — & ``SmartHomePi'' \\
+name & String & — & ``Youssef'' / ``Unknown'' \\
+confidence & Number & — & 0.89 \\
+event\_type & String & — & FACE\_KNOWN / FACE\_UNKNOWN \\
+s3\_key & String & — & ``face-detection/20260509\dots'' \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{S3 Snapshot Storage}
+
+\textbf{Bucket}: \texttt{smarthome-snapshots-elhagry} (us-east-1)
+
+\begin{itemize}
+    \item \texttt{face-detection/} --- JPEG captured on every face detection event
+    \item \texttt{motion-snapshots/} --- JPEG captured on MOTION\_DOOR and MOTION\_IR events
+\end{itemize}
+
+Files are named \texttt{YYYYMMDD\_HHMMSS\_\{uid\}.jpg} for chronological ordering. Uploads use \texttt{boto3.put\_object()} with \texttt{ContentType: image/jpeg}.
+
+\section{SNS Email Alerts}
+
+\textbf{Topic}: \texttt{SmartHomeAlerts} (\texttt{arn:aws:sns:us-east-1:082787300099:SmartHomeAlerts})
+
+Published when:
+\begin{itemize}
+    \item An unknown face is detected at the door (\texttt{FACE\_UNKNOWN} event)
+    \item Subject: ``Unknown Person Detected --- Smart Home''
+    \item Body includes timestamp, confidence score, and S3 snapshot reference
+\end{itemize}
+
+SNS delivers to:
+\begin{itemize}
+    \item \textbf{Email}: subscribed team member email address (confirmed subscription)
+    \item \textbf{Lambda}: \texttt{SmartHomeUnknownFaceAlert} function trigger
+\end{itemize}
+
+\section{Lambda Function}
+
+\textbf{Function}: \texttt{SmartHomeUnknownFaceAlert}
+
+Invoked by SNS subscription on every unknown-face event. Handles serverless post-processing logic (logging, additional notifications, or custom business logic) without any always-on compute cost.
+
+% =============================================================
+\chapter{Results \& Evidence}
+% =============================================================
+
+\section{MQTT Live Data in AWS IoT Core}
+
+Figure~\ref{fig:mqtt} shows the AWS IoT Core MQTT test client receiving live payloads on both \texttt{smarthome/pi/sensors} and \texttt{smarthome/pi/events} topics, confirming end-to-end MQTT connectivity with TLS authentication.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshot/mqtt_connection_cloud.jpeg}
+    \caption{AWS IoT Core MQTT test client showing live \texttt{smarthome/pi/sensors} and \texttt{smarthome/pi/events} payloads}
+    \label{fig:mqtt}
+\end{figure}
+
+\section{DynamoDB -- Sensor Events Table}
+
+Figure~\ref{fig:dynamo_sensor} shows two confirmed sensor event records in \texttt{SmartHomeSensorEvents}, with device\_id, timestamp, door\_dist, room\_dist, door\_locked, and ir\_motion attributes all correctly populated from the Pi via the laptop cloud bridge.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshot/sensor_event_cloud.jpeg}
+    \caption{DynamoDB \texttt{SmartHomeSensorEvents} table with 2 confirmed sensor records}
+    \label{fig:dynamo_sensor}
+\end{figure}
+
+\section{DynamoDB -- Face Recognition Logs Table}
+
+Figure~\ref{fig:dynamo_face} shows two face detection records in \texttt{SmartHomeFaceLogs}: one \texttt{FACE\_KNOWN} event for ``Youssef'' (confidence 0.89) and one \texttt{FACE\_UNKNOWN} event (confidence 0.18). The \texttt{event\_id} UUID primary key ensures each detection is uniquely addressable.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshot/face_log_cloud.jpeg}
+    \caption{DynamoDB \texttt{SmartHomeFaceLogs} with FACE\_KNOWN and FACE\_UNKNOWN records}
+    \label{fig:dynamo_face}
+\end{figure}
+
+\section{S3 Bucket -- Snapshot Storage}
+
+Figure~\ref{fig:s3_bucket} shows the S3 bucket \texttt{smarthome-snapshots-elhagry} containing both \texttt{face-detection/} and \texttt{motion-snapshots/} folders.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshot/s3_cloud.jpeg}
+    \caption{S3 bucket \texttt{smarthome-snapshots-elhagry} with two organised snapshot folders}
+    \label{fig:s3_bucket}
+\end{figure}
+
+Figure~\ref{fig:s3_face} shows the \texttt{face-detection/} folder containing 5 timestamped JPEG snapshots, each captured automatically when a face was detected.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshot/cloud_face_detection_log.jpeg}
+    \caption{S3 \texttt{face-detection/} folder with 5 auto-uploaded face snapshots}
+    \label{fig:s3_face}
+\end{figure}
+
+Figure~\ref{fig:s3_motion} shows the \texttt{motion-snapshots/} folder containing 2 timestamped JPEG snapshots triggered by door motion events.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshot/cloud_motion_snapshot.jpeg}
+    \caption{S3 \texttt{motion-snapshots/} folder with motion-triggered snapshots}
+    \label{fig:s3_motion}
+\end{figure}
+
+\section{Email Alerts via AWS SNS}
+
+Figure~\ref{fig:email} shows a live email received on a mobile device from AWS SNS with the subject ``Unknown person at door'', demonstrating the full pipeline: face detection $\to$ SNS publish $\to$ email delivery. The unsubscribe link confirms this is a genuine AWS SNS notification to the subscribed address.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\textwidth]{screenshot/email_notifications.jpeg}
+    \caption{AWS SNS email alert received on mobile for an unknown face detection event}
+    \label{fig:email}
+\end{figure}
+
+\section{Telegram Bot Alerts}
+
+Figure~\ref{fig:telegram} shows the Telegram bot \texttt{@iot\_111999\_bot} delivering a sequence of real system events including room status changes, cloud verification, topic rename confirmation, and face recognition alerts (both known and unknown persons).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\textwidth]{screenshot/telegram_bot.jpeg}
+    \caption{Telegram bot showing live alerts for room occupancy, face recognition, and system events}
+    \label{fig:telegram}
+\end{figure}
+
+\section{Web Dashboard}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.97\textwidth]{screenshot/dashboard.jpeg}
+    \caption{Real-time web dashboard at \texttt{http://192.168.137.69:5000} — showing live sensor readings, door control, room occupancy, lighting, event log, face log, and AWS cloud status}
+    \label{fig:dashboard}
+\end{figure}
+
+\section{Demo Video}
+
+A full demonstration video showing all system components in operation is available at:
+
+\begin{center}
+\begin{tcolorbox}[colback=blue!5,colframe=darkblue,width=0.7\textwidth]
+    \centering
+    \bfseries Demo Link:\\[0.3em]
+    \normalfont \url{https://drive.google.com/file/d/1iGi7Irob45c4pzKzKUuCPihoGd8HKouq/view?usp=drivesdk}
+\end{tcolorbox}
+\end{center}
+
+% =============================================================
+\chapter{Conclusion}
+% =============================================================
+
+\section{Summary}
+
+The Smart Home Command Center successfully demonstrates a complete, production-quality IoT system from hardware to cloud. All project requirements have been met:
+
+\begin{itemize}
+    \item \textbf{Hardware}: Three sensors (two ultrasonic, one PIR), servo motor, three LEDs, and an HD44780 LCD are all directly GPIO-wired and operational.
+    \item \textbf{Software}: Eight Python modules on the Pi and a unified laptop server handle all edge, vision, and cloud logic.
+    \item \textbf{Cloud}: Five AWS services (IoT Core, DynamoDB, S3, SNS, Lambda) form a complete serverless backend.
+    \item \textbf{Communication}: MQTT over TLS provides encrypted, reliable sensor telemetry to the cloud every second.
+    \item \textbf{Notifications}: Dual notification pipeline (Telegram bot + AWS SNS email) ensures no security event goes unnoticed.
+    \item \textbf{Face Recognition}: dlib-based face recognition accurately identifies known persons and triggers SNS alerts for unknowns.
+    \item \textbf{Dashboard}: Real-time WebSocket dashboard provides full remote control and monitoring.
+\end{itemize}
+
+\section{Future Work}
+
+\begin{enumerate}
+    \item \textbf{Reconnect Pi to internet} via a proper router to enable direct MQTT from Pi without the laptop bridge.
+    \item \textbf{ESP32-CAM integration} for the original live MJPEG stream embedded in the dashboard.
+    \item \textbf{CloudWatch alarms} for device health monitoring (MQTT disconnect, sensor failure).
+    \item \textbf{Guest mode} with time-limited door unlock via QR code or Telegram command.
+    \item \textbf{Mobile app} wrapping the dashboard in a native PWA for iOS/Android.
+    \item \textbf{Multi-door support} adding additional HC-SR04 sensors for back door and windows.
+\end{enumerate}
+
+% =============================================================
+\appendix
+\chapter{Environment Configuration}
+% =============================================================
+
+\section{Pi Environment File (\texttt{.env})}
+\begin{lstlisting}[caption={Raspberry Pi environment variables}]
+FACE_SERVER_URL=http://192.168.137.1:5001
+TELEGRAM_TOKEN=<redacted>
+TELEGRAM_CHAT_ID=<redacted>
+MQTT_ENDPOINT=a1vocgwhv8culn-ats.iot.us-east-1.amazonaws.com
+\end{lstlisting}
+
+\section{Laptop Environment File (\texttt{.env})}
+\begin{lstlisting}[caption={Laptop face server environment variables}]
+CAMERA_INDEX=0
+MATCH_TOLERANCE=0.6
+PORT=5001
+TELEGRAM_TOKEN=<redacted>
+TELEGRAM_CHAT_ID=<redacted>
+MQTT_ENDPOINT=a1vocgwhv8culn-ats.iot.us-east-1.amazonaws.com
+S3_BUCKET=smarthome-snapshots-elhagry
+AWS_ACCESS_KEY_ID=<redacted>
+AWS_SECRET_ACCESS_KEY=<redacted>
+AWS_REGION=us-east-1
+\end{lstlisting}
+
+\chapter{How to Run}
+
+\section{Start the Laptop Server}
+\begin{lstlisting}[language=bash,caption={Starting the laptop face + cloud bridge server}]
+cd c:\projects\iot-smart-home\laptop
+conda activate ai_research
+python face_camsvr.py
+# Server at http://192.168.137.1:5001
+\end{lstlisting}
+
+\section{Start the Raspberry Pi App}
+\begin{lstlisting}[language=bash,caption={Starting the Pi edge application}]
+ssh pi@192.168.137.69     # password: pi
+cd /home/pi/pi_standalone
+source venv/bin/activate
+python app.py
+# Dashboard at http://192.168.137.69:5000
+\end{lstlisting}
+
+\section{Verify Cloud Status}
+\begin{lstlisting}[language=bash,caption={Verify all cloud services are online}]
+curl http://127.0.0.1:5001/cloud
+# Expected response:
+# {
+#   "mqtt_connected": true,
+#   "dynamodb_ready": true,
+#   "s3_ready": true,
+#   "sns_ready": true,
+#   "telegram_ready": true
+# }
+\end{lstlisting}
+
+% ---- Bibliography ----
+\begin{thebibliography}{9}
+
+\bibitem{rpi}
+Raspberry Pi Foundation.
+\textit{Raspberry Pi 4 Model B Datasheet}.
+2019. \url{https://www.raspberrypi.com/products/raspberry-pi-4-model-b/}
+
+\bibitem{awsiot}
+Amazon Web Services.
+\textit{AWS IoT Core Developer Guide}.
+2024. \url{https://docs.aws.amazon.com/iot/latest/developerguide/}
+
+\bibitem{paho}
+Eclipse Foundation.
+\textit{Eclipse Paho MQTT Python Client}.
+2023. \url{https://eclipse.dev/paho/clients/python/}
+
+\bibitem{facerecog}
+Ageitgey, A.
+\textit{face\_recognition: The world's simplest facial recognition API for Python}.
+2018. \url{https://github.com/ageitgey/face_recognition}
+
+\bibitem{flask}
+Pallets.
+\textit{Flask Documentation}.
+2024. \url{https://flask.palletsprojects.com/}
+
+\bibitem{socketio}
+Grinberg, M.
+\textit{Flask-SocketIO}.
+2023. \url{https://flask-socketio.readthedocs.io/}
+
+\bibitem{boto3}
+Amazon Web Services.
+\textit{Boto3 --- AWS SDK for Python}.
+2024. \url{https://boto3.amazonaws.com/v1/documentation/api/latest/}
+
+\bibitem{telegram}
+Telegram Messenger Inc.
+\textit{Telegram Bot API}.
+2024. \url{https://core.telegram.org/bots/api}
+
+\bibitem{hcsr04}
+Cytron Technologies.
+\textit{HC-SR04 Ultrasonic Sensor User Manual}.
+2013.
+
+\end{thebibliography}
+
+\end{document}

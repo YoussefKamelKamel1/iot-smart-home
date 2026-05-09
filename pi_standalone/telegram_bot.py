@@ -14,7 +14,13 @@ Setup:
 
 import threading
 import asyncio
+import logging
 import config
+
+# Suppress verbose PTB network tracebacks — we handle the error ourselves
+logging.getLogger("telegram").setLevel(logging.CRITICAL)
+logging.getLogger("httpx").setLevel(logging.CRITICAL)
+logging.getLogger("httpcore").setLevel(logging.CRITICAL)
 
 
 class TelegramBot(threading.Thread):
@@ -150,6 +156,8 @@ class TelegramBot(threading.Thread):
             self.app.run_polling(stop_signals=None)
         except Exception as e:
             print(f"[TelegramBot] Polling error: {e}")
+            self.bot = None  # disable send_alert so dead loop isn't used
+            self.running = False
 
     def stop(self):
         self.running = False

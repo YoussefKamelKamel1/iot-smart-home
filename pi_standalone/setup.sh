@@ -57,31 +57,31 @@ mkdir -p static/snapshots
 
 echo ""
 echo "[7/7] Setting up .env if missing..."
-if [ ! -f "../.env" ]; then
-    if [ -f "../.env.example" ]; then
-        cp ../.env.example ../.env
-        echo "  Created ../.env from ../.env.example"
-        echo "  >>> EDIT ../.env with your actual keys! <<<"
+if [ ! -f ".env" ]; then
+    if [ -f ".env.example" ]; then
+        cp .env.example .env
+        echo "  Created .env from .env.example"
+        echo "  >>> EDIT .env with your actual keys! <<<"
     else
-        cat > ../.env << 'EOF'
+        cat > .env << 'EOF'
 # Smart Home Standalone — Environment Variables
-# Fill in your actual values:
+# Fill in your actual values before running app.py
 
-# ---- Face Detection (laptop) ----
-FACE_SERVER_URL=http://192.168.1.50:5001
+# ---- Face Detection (laptop IP on your LAN) ----
+FACE_SERVER_URL=http://192.168.1.100:5001
 
-# ---- Telegram ----
-# TELEGRAM_TOKEN=123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ
-# TELEGRAM_CHAT_ID=123456789
+# ---- Telegram (optional — leave blank to disable) ----
+TELEGRAM_TOKEN=
+TELEGRAM_CHAT_ID=
 
-# ---- MQTT / AWS IoT Core ----
+# ---- MQTT / AWS IoT Core (optional — leave blank to disable) ----
 # MQTT_ENDPOINT=your-iot-endpoint.iot.us-east-1.amazonaws.com
 EOF
-        echo "  Created ../.env template"
-        echo "  >>> EDIT ../.env with your actual keys! <<<"
+        echo "  Created .env template"
+        echo "  >>> EDIT .env with your actual keys! <<<"
     fi
 else
-    echo "  ../.env already exists, skipping."
+    echo "  .env already exists, skipping."
 fi
 
 echo ""
@@ -89,7 +89,7 @@ echo "=============================================="
 echo "  Raspberry Pi setup complete!"
 echo ""
 echo "  NEXT STEPS:"
-echo "  1. Edit ../.env with your Telegram token,"
+echo "  1. Edit .env with your Telegram token,"
 echo "     laptop IP, and MQTT endpoint."
 echo "  2. Place AWS IoT certificates in certs/"
 echo "     (AmazonRootCA1.pem, certificate.pem.crt,"

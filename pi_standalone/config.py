@@ -13,7 +13,9 @@ from pathlib import Path
 
 try:
     from dotenv import load_dotenv
-    env_path = Path(__file__).resolve().parent.parent / ".env"
+    # Look for .env in the same directory as this file (pi_standalone/)
+    # so the entire pi_standalone/ folder can be transferred to the Pi as-is.
+    env_path = Path(__file__).resolve().parent / ".env"
     load_dotenv(dotenv_path=env_path, override=True)
 except ImportError:
     pass
@@ -80,7 +82,7 @@ FLASK_DEBUG = False
 MQTT_ENABLED = os.getenv("MQTT_ENDPOINT") is not None
 MQTT_ENDPOINT = os.getenv("MQTT_ENDPOINT", "YOUR_AWS_IOT_ENDPOINT.iot.us-east-1.amazonaws.com")
 MQTT_PORT = 8883
-MQTT_CLIENT_ID = "smart-home-pi"
+MQTT_CLIENT_ID = "smarthome-pi"
 MQTT_CA_PATH = "certs/AmazonRootCA1.pem"
 MQTT_CERT_PATH = "certs/certificate.pem.crt"
 MQTT_KEY_PATH = "certs/private.pem.key"

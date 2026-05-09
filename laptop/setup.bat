@@ -2,49 +2,53 @@
 REM ==============================================
 REM  Smart Home - Laptop Face Server Setup
 REM ==============================================
-REM  Creates venv and installs dependencies.
-REM  Run this from the laptop/ directory:
+REM  Uses the ai_research conda environment.
+REM  Miniconda must be installed at C:\Dev\miniconda3\
+REM
+REM  Run from the laptop\ directory:
 REM    cd laptop
 REM    setup.bat
 REM ==============================================
 
+set CONDA_PYTHON=C:\Dev\miniconda3\envs\ai_research\python.exe
+set CONDA_ENV=ai_research
+
 echo.
-echo [1/4] Creating virtual environment...
-if not exist venv (
-    python -m venv venv
-    echo   venv created.
-) else (
-    echo   venv already exists, skipping.
+echo Checking ai_research conda environment...
+if not exist "%CONDA_PYTHON%" (
+    echo ERROR: ai_research conda env not found at C:\Dev\miniconda3\envs\ai_research\
+    echo        Create it first: conda create -n ai_research python=3.11
+    pause
+    exit /b 1
 )
 
-echo.
-echo [2/4] Activating venv and upgrading pip...
-call venv\Scripts\activate.bat
-python -m pip install --upgrade pip setuptools wheel
+echo   Found: %CONDA_PYTHON%
 
 echo.
-echo [3/4] Installing face_recognition dependencies...
-echo   dlib is needed for face_recognition. On Windows, install via conda-forge:
-echo.
-echo     conda activate ai_research                 (or your conda env)
-echo     conda install -c conda-forge dlib
-echo     pip install -r laptop\requirements.txt
-echo.
-echo   OR if you already have conda dlib installed, continue:
+echo [1/2] Installing dlib from conda-forge (pre-built binary, no compilation)...
+REM pip install dlib fails: cmake hits "No CUDA toolset found" due to VS+CUDA mismatch.
+REM conda-forge ships a pre-compiled binary that bypasses this entirely.
+C:\Dev\miniconda3\Scripts\conda.exe install -n %CONDA_ENV% -c conda-forge dlib -y
 
 echo.
-echo [4/4] Installing Python packages...
-pip install -r requirements.txt
+echo [2/3] Installing face_recognition and flask via pip...
+%CONDA_PYTHON% -m pip install "face_recognition>=1.3.0" flask python-dotenv
+
+echo.
+echo [2/2] Verifying imports...
+%CONDA_PYTHON% -c "import face_recognition, cv2, flask, numpy, dotenv; print('All OK')"
 
 echo.
 echo ==============================================
 echo   Laptop setup complete.
 echo.
-echo   To start the server:
-echo     venv\Scripts\activate
+echo   Add known faces:
+echo     laptop\known_faces\PersonName\photo.jpg
+echo.
+echo   To start the face server:
+echo     conda activate %CONDA_ENV%
 echo     python face_camsvr.py
 echo.
-echo   Place known face images in: laptop\known_faces\
-echo     e.g. laptop\known_faces\John\photo1.jpg
+echo   Face server listens on http://0.0.0.0:5001
 echo ==============================================
 pause

@@ -38,3 +38,15 @@ Thumbs.db
 # Arduino build artifacts
 arduino/build*/
 espcam/build*/
+
+# AWS private keys & access key CSVs — NEVER commit
+*.key
+*.csv
+pi_standalone/certs/*.key
+pi_standalone/certs/*.csv
+
+# Temp / test files
+pi_standalone/test_imports.py
+
+# Offline wheel cache
+pi-packages/
