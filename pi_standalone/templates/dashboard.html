@@ -3,38 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Home Standalone</title>
+    <title>Smart Home — Command Center</title>
     <link rel="stylesheet" href="/static/style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.4/socket.io.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
     <header>
-        <h1>Smart Home Standalone</h1>
+        <h1>🏠 Smart Home Command Center</h1>
         <div class="status-bar">
             <span id="clock">--:--:--</span>
-            <span id="sensors-status" class="badge badge-online">Sensors: Online</span>
-            <span id="mqtt-status" class="badge badge-offline">Cloud: Offline</span>
+            <span id="sensors-status" class="badge badge-offline">Sensors: --</span>
+            <span id="mqtt-status"    class="badge badge-offline">Cloud: --</span>
+            <span id="face-svr-badge" class="badge badge-offline">Face Server: --</span>
         </div>
     </header>
 
     <main class="grid">
-        <!-- Left Column -->
-        <section class="card" id="live-feed">
-            <h2>Face Detection</h2>
-            <div id="face-result">
-                <span id="face-status">Waiting for detection...</span>
+
+        <!-- 1. Face Detection -->
+        <section class="card" id="face-card">
+            <h2>🎭 Face Detection</h2>
+            <div id="face-result-box">
+                <div id="face-status">Waiting for detection…</div>
+                <div id="face-meta" class="face-meta"></div>
             </div>
-            <button class="btn btn-small" onclick="triggerFaceDetection()">Detect Face (Laptop Cam)</button>
-            <button class="btn btn-small" onclick="checkFaceServer()">Check Server</button>
+            <div class="btn-group">
+                <button class="btn btn-small" onclick="triggerFaceDetection()">Trigger Detection</button>
+                <button class="btn btn-small" onclick="checkFaceServer()">Check Server</button>
+            </div>
         </section>
 
-        <!-- Door Control -->
+        <!-- 2. Front Door -->
         <section class="card" id="door-control">
-            <h2>Front Door</h2>
+            <h2>🚪 Front Door</h2>
             <div class="door-status">
-                <span id="door-icon" class="icon">&#x1f6aa;</span>
-                <span id="door-text">Status: --</span>
+                <span id="door-icon" class="icon">🚪</span>
+                <div>
+                    <div class="door-label">Status</div>
+                    <div id="door-text" class="door-value">--</div>
+                </div>
             </div>
             <div class="sensor-readings">
                 <div class="reading">
@@ -47,16 +55,16 @@
                 </div>
             </div>
             <div class="btn-group">
-                <button class="btn btn-lock" onclick="lockDoor()">Lock</button>
-                <button class="btn btn-unlock" onclick="unlockDoor()">Unlock</button>
+                <button class="btn btn-lock"   onclick="lockDoor()">🔒 Lock</button>
+                <button class="btn btn-unlock" onclick="unlockDoor()">🔓 Unlock</button>
             </div>
         </section>
 
-        <!-- Room Status -->
+        <!-- 3. Room Occupancy -->
         <section class="card" id="room-status">
-            <h2>Room Occupancy</h2>
+            <h2>🏠 Room Occupancy</h2>
             <div id="occupancy-indicator" class="occupancy idle">
-                <span id="occupancy-icon" class="icon">&#x1f3e0;</span>
+                <span id="occupancy-icon" class="icon">🏠</span>
                 <span id="occupancy-text">Idle</span>
             </div>
             <div class="reading">
@@ -65,50 +73,81 @@
             </div>
         </section>
 
-        <!-- Light Control -->
+        <!-- 4. Smart Lighting -->
         <section class="card" id="light-control">
-            <h2>Smart Lighting</h2>
+            <h2>💡 Smart Lighting</h2>
             <div class="light-indicators">
-                <div id="led-red" class="led led-red"></div>
-                <div id="led-green" class="led led-green"></div>
-                <div id="led-yellow" class="led led-yellow"></div>
+                <div class="led-wrap">
+                    <div id="led-red"    class="led led-red"></div>
+                    <span>Red</span>
+                </div>
+                <div class="led-wrap">
+                    <div id="led-green"  class="led led-green"></div>
+                    <span>Green</span>
+                </div>
+                <div class="led-wrap">
+                    <div id="led-yellow" class="led led-yellow"></div>
+                    <span>Yellow</span>
+                </div>
             </div>
             <div class="controls">
                 <span>Mode: <strong id="light-mode">Auto</strong></span>
-                <button class="btn btn-small" id="btn-toggle-auto" onclick="toggleAutoLights()">Toggle Auto/Manual</button>
-                <button class="btn btn-small btn-on" onclick="lightsOn()">Lights ON</button>
-                <button class="btn btn-small btn-off" onclick="lightsOff()">Lights OFF</button>
+                <button class="btn btn-small" onclick="toggleAutoLights()">Auto / Manual</button>
+                <button class="btn btn-small btn-on"  onclick="lightsOn()">ON</button>
+                <button class="btn btn-small btn-off" onclick="lightsOff()">OFF</button>
             </div>
         </section>
 
-        <!-- Event Log -->
+        <!-- 5. Cloud Services Status -->
+        <section class="card" id="cloud-card">
+            <h2>☁️ Cloud Services</h2>
+            <div id="cloud-services">
+                <div class="cloud-row">
+                    <span class="cloud-label">AWS IoT Core (MQTT)</span>
+                    <span id="cloud-mqtt"   class="cloud-val off">--</span>
+                </div>
+                <div class="cloud-row">
+                    <span class="cloud-label">DynamoDB</span>
+                    <span id="cloud-dynamo" class="cloud-val off">--</span>
+                </div>
+                <div class="cloud-row">
+                    <span class="cloud-label">S3 Snapshots</span>
+                    <span id="cloud-s3"     class="cloud-val off">--</span>
+                </div>
+                <div class="cloud-row">
+                    <span class="cloud-label">SNS Alerts</span>
+                    <span id="cloud-sns"    class="cloud-val off">--</span>
+                </div>
+                <div class="cloud-row">
+                    <span class="cloud-label">Telegram Bot</span>
+                    <span id="cloud-tg"     class="cloud-val off">--</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Event Log -->
         <section class="card span-2" id="event-log">
-            <h2>Event Log</h2>
+            <h2>📋 Event Log</h2>
             <div id="events-list" class="scroll-list"></div>
         </section>
 
-        <!-- Face Log -->
+        <!-- 7. Face Recognition Log -->
         <section class="card span-2" id="face-log">
-            <h2>Face Recognition Log</h2>
+            <h2>👁️ Face Recognition Log</h2>
             <div id="face-log-list" class="scroll-list"></div>
         </section>
 
-        <!-- Snapshots Gallery -->
-        <section class="card span-2" id="snapshots">
-            <h2>Snapshots Gallery</h2>
-            <div id="snapshot-grid" class="gallery"></div>
+        <!-- 8. Sensor History Chart -->
+        <section class="card span-2" id="charts">
+            <h2>📊 Sensor History</h2>
+            <canvas id="sensor-chart" height="200"></canvas>
         </section>
 
-        <!-- Charts -->
-        <section class="card span-2" id="charts">
-            <h2>Sensor History</h2>
-            <canvas id="sensor-chart" height="250"></canvas>
-        </section>
     </main>
 
     <footer>
         <span id="last-update">Last update: --</span>
-        <span>Smart Home Standalone v1.0</span>
+        <span>Smart Home Command Center v2.0</span>
         <span id="last-alert"></span>
     </footer>
 

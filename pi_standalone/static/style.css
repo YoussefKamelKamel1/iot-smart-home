@@ -340,6 +340,73 @@ header h1 {
 .event-type.ROOM_OCCUPIED { color: var(--accent); }
 .event-type.ROOM_EMPTY { color: var(--text-muted); }
 
+/* ---- Face result box ---- */
+#face-result-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    min-height: 52px;
+}
+
+#face-status {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.face-meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+}
+
+/* ---- Door ---- */
+.door-label { font-size: 0.72rem; color: var(--text-muted); }
+.door-value { font-size: 1.1rem; font-weight: 700; }
+
+/* ---- Cloud card ---- */
+#cloud-services {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.cloud-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.cloud-row:last-child { border-bottom: none; }
+
+.cloud-label { color: var(--text-muted); }
+.cloud-val   { font-weight: 600; }
+.cloud-val.ok  { color: var(--green); }
+.cloud-val.off { color: var(--red-dim); }
+
+/* ---- LED label wrap ---- */
+.led-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+/* ---- Event color coding ---- */
+.ev-MOTION_DOOR .event-type,
+.ev-MOTION_IR   .event-type { color: var(--yellow); }
+.ev-FACE_KNOWN  .event-type { color: var(--green); }
+.ev-FACE_UNKNOWN.event-type { color: var(--red); }
+.ev-DOOR_LOCK   .event-type { color: var(--red); }
+.ev-DOOR_UNLOCK .event-type { color: var(--green); }
+.ev-ROOM_OCCUPIED.event-type { color: var(--accent); }
+.ev-ROOM_EMPTY  .event-type  { color: var(--text-muted); }
+
 /* ---- Gallery ---- */
 .gallery {
     display: flex;

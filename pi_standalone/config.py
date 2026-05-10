@@ -41,13 +41,11 @@ PIN_LED_RED    = 5      # Physical Pin 29
 PIN_LED_GREEN  = 6      # Physical Pin 31
 PIN_LED_YELLOW = 13     # Physical Pin 33
 
-# LCD HD44780 16x2 (4-bit mode)
-PIN_LCD_RS = 25         # Physical Pin 22
-PIN_LCD_EN = 12         # Physical Pin 32
-PIN_LCD_D4 = 16         # Physical Pin 36
-PIN_LCD_D5 = 20         # Physical Pin 38
-PIN_LCD_D6 = 21         # Physical Pin 40
-PIN_LCD_D7 = 26         # Physical Pin 37
+# LCD HD44780 16x2 via I2C backpack (PCF8574)
+# SDA → GPIO2 (Pin 3),  SCL → GPIO3 (Pin 5)
+# Run: sudo i2cdetect -y 1   to confirm address (usually 0x27 or 0x3F)
+LCD_I2C_ADDRESS = int(os.getenv("LCD_I2C_ADDRESS", "0x27"), 16)
+LCD_I2C_BUS     = 1     # I2C bus 1 on all standard Raspberry Pi models
 
 # ---- FACE DETECTION (Laptop Camera Server) ----
 FACE_SERVER_URL = os.getenv("FACE_SERVER_URL", "http://192.168.1.50:5001")

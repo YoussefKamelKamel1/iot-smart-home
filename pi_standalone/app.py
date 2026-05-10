@@ -375,12 +375,21 @@ def api_detect_face():
 
 @app.route("/api/face_server_status", methods=["GET"])
 def api_face_server_status():
-    if face_detector:
-        return jsonify({
-            "available": face_detector.is_available(),
-            "server_url": config.FACE_SERVER_URL,
-        })
-    return jsonify({"available": False, "error": "No face detector"})
+    if not face_detector:
+        return jsonify({"available": False, "error": "No face detector"})
+    available = face_detector.is_available()
+    result = {"available": available, "server_url": config.FACE_SERVER_URL}
+    # Also pull cloud status from the laptop hub
+    if available and cloud_client:
+        try:
+            import requests as _req
+            r = _req.get(f"{config.FACE_SERVER_URL}/cloud", timeout=3)
+            if r.ok:
+                result["cloud"] = r.json()
+                result["known_people"] = r.json().get("known_people", [])
+        except Exception:
+            pass
+    return jsonify(result)
 
 
 # ---- WebSocket ----
